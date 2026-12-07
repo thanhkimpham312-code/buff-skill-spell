@@ -1,6 +1,7 @@
 package dev.thanhkimpham.bss.sacrifle;
 
 import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -34,15 +35,15 @@ public final class TimeStopManager {
  private static final Identifier HP_MODIFIER=Identifier.fromNamespaceAndPath(
   BuffSkillSpellMod.MOD_ID,"sacrifle/time_stop_health");
  private record Cast(ResourceKey<Level> world,Vec3 position,float yaw,float pitch,long finish){}
- private record Pose(Vec3 position,float yaw,float pitch){}
+ private record Pose(ResourceKey<Level> world,Vec3 position,float yaw,float pitch){}
  private static final class Stop {
   final UUID caster;
-  final long endTick;
+  volatile int remainingTicks;
   final Map<UUID,Pose> frozenPlayers=new HashMap<>();
-  Stop(ServerPlayer p,long endTick){caster=p.getUUID();this.endTick=endTick;}
+  Stop(ServerPlayer p){caster=p.getUUID();remainingTicks=STOP_TICKS+1;}
  }
  private static final Map<UUID,Cast> CASTS=new HashMap<>();
- private static final Map<ResourceKey<Level>,Stop> STOPS=new HashMap<>();
+ private static final Map<ResourceKey<Level>,Stop> STOPS=new ConcurrentHashMap<>();
 
  public static boolean owns(ServerPlayer p){
   return Boolean.TRUE.equals(p.getAttachedOrElse(SacrifleData.OWNED,false));
@@ -50,8 +51,9 @@ public final class TimeStopManager {
  public static boolean casting(ServerPlayer p){return CASTS.containsKey(p.getUUID());}
  public static boolean activeCaster(ServerPlayer p){
   if(!(p.level() instanceof ServerLevel level))return false;
-  Stop stop=STOPS.get(level.dimension());
-  return stop!=null&&stop.caster.equals(p.getUUID())&&level.getGameTime()<stop.endTick;
+  for(Stop stop:STOPS.values())
+   if(stop.caster.equals(p.getUUID())&&stop.remainingTicks>0)return true;
+  return false;
  }
  public static void applyPenalty(ServerPlayer p){
   AttributeInstance hp=p.getAttribute(Attributes.MAX_HEALTH);
@@ -75,7 +77,7 @@ public final class TimeStopManager {
   if(!p.isAlive()||p.isSpectator()||casting(p)||SacrifleEngine.busy(p)
      ||frozen((ServerLevel)p.level(),p))return;
   ServerLevel level=(ServerLevel)p.level();
-  if(STOPS.containsKey(level.dimension())){
+  if(!STOPS.isEmpty()){
    tell(p,"sacrifle.buff_skill_spell.already_stopped");return;
   }
   long remaining=COOLDOWN_TICKS-(level.getGameTime()-p.getAttachedOrElse(SacrifleData.LAST_CAST,-36000L));
@@ -96,10 +98,21 @@ public final class TimeStopManager {
   STOPS.values().removeIf(s->s.caster.equals(p.getUUID()));
  }
 
+ /** Time is stopped globally across dimensions, not just near the caster. */
+ public static boolean stopped(ServerLevel level){
+  return STOPS.values().stream().anyMatch(s->s.remainingTicks>0);
+ }
+ public static boolean anyTimeStopped(){return !STOPS.isEmpty();}
+ public static ServerPlayer caster(ServerLevel level){
+  if(STOPS.isEmpty())return null;
+  Stop current=STOPS.values().iterator().next();
+  ServerPlayer p=level.getServer().getPlayerList().getPlayer(current.caster);
+  return p!=null&&p.level()==level?p:null;
+ }
  public static boolean frozen(ServerLevel level,Entity entity){
-  Stop stop=STOPS.get(level.dimension());
-  return stop!=null&&level.getGameTime()<stop.endTick
-      &&!stop.caster.equals(entity.getUUID());
+  for(Stop stop:STOPS.values())
+   if(stop.remainingTicks>0&&!stop.caster.equals(entity.getUUID()))return true;
+  return false;
  }
 
  public static boolean allowDamage(LivingEntity victim,DamageSource source){
@@ -134,16 +147,16 @@ public final class TimeStopManager {
     }
     return false;
    }
-   if(STOPS.containsKey(world.dimension())||ManaManager.mana(p)+0.01f<ManaManager.maximum(p)){
+   if(!STOPS.isEmpty()||ManaManager.mana(p)+0.01f<ManaManager.maximum(p)){
     tell(p,"sacrifle.buff_skill_spell.cancelled");return true;
    }
    p.setAttached(SpellData.MANA,0f);ManaManager.sync(p);
    p.setAttached(SacrifleData.LAST_CAST,world.getGameTime());
-   Stop stop=new Stop(p,world.getGameTime()+STOP_TICKS);
+   Stop stop=new Stop(p);
    for(ServerPlayer other:server.getPlayerList().getPlayers()){
-    if(other!=p&&other.level().dimension()==world.dimension())
-     stop.frozenPlayers.put(other.getUUID(),new Pose(other.position(),
-        other.getYRot(),other.getXRot()));
+    if(other!=p)
+     stop.frozenPlayers.put(other.getUUID(),new Pose(other.level().dimension(),
+        other.position(),other.getYRot(),other.getXRot()));
    }
    STOPS.put(world.dimension(),stop);
    broadcast(p,"sacrifle.buff_skill_spell.activated");
@@ -155,17 +168,20 @@ public final class TimeStopManager {
    Stop stop=entry.getValue();
    ServerPlayer caster=server.getPlayerList().getPlayer(stop.caster);
    if(level==null||caster==null||!caster.isAlive()||caster.level()!=level
-       ||level.getGameTime()>=stop.endTick){
+       ||--stop.remainingTicks<=0){
     if(caster!=null&&caster.isAlive())
      caster.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,400,1));
     if(caster!=null)tell(caster,"sacrifle.buff_skill_spell.finished");
     return true;
    }
    for(ServerPlayer other:server.getPlayerList().getPlayers()){
-    if(other==caster||other.level()!=level)continue;
+    if(other==caster)continue;
     Pose pose=stop.frozenPlayers.computeIfAbsent(other.getUUID(),
-       u->new Pose(other.position(),other.getYRot(),other.getXRot()));
-    other.teleportTo(level,pose.position.x,pose.position.y,pose.position.z,
+       u->new Pose(other.level().dimension(),other.position(),
+         other.getYRot(),other.getXRot()));
+    ServerLevel frozenWorld=server.getLevel(pose.world);
+    if(frozenWorld==null)continue;
+    other.teleportTo(frozenWorld,pose.position.x,pose.position.y,pose.position.z,
        Set.of(),pose.yaw,pose.pitch,false);
     other.setDeltaMovement(Vec3.ZERO);
    }

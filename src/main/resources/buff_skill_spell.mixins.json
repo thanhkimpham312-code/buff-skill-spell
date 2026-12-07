@@ -4,7 +4,8 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "LivingEntityMixin",
-    "ServerLevelMixin"
+    "ServerLevelMixin",
+    "TimeStopPacketMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -24,7 +24,7 @@ public final class SpellBooks {
   }
   LootTableEvents.MODIFY.register((key,builder,source,registries)->{
    if(!source.isBuiltin()||!key.identifier().getPath().startsWith("chests/"))return;
-   LootPool.Builder pool=LootPool.lootPool().when(LootItemRandomChanceCondition.randomChance(0.20f));
+   LootPool.Builder pool=LootPool.lootPool().when(LootItemRandomChanceCondition.randomChance(0.70f));
    for(Item book:BOOKS.values())pool.add(LootItem.lootTableItem(book).setWeight(1));
    builder.withPool(pool);
   });

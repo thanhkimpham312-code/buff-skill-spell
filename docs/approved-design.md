@@ -1,6 +1,6 @@
 # Buff, Skill and Spell — thiết kế đã duyệt
 
-Cập nhật: 2026-12-07. **Đây là tài liệu chốt ý tưởng, chưa phải danh sách tính năng đã lập trình.**
+Cập nhật: 2026-12-07. Tài liệu ghi lại các quyết định đã duyệt; tình trạng triển khai thực tế xem README.
 
 ## BUFF — 13 loại đã duyệt
 
@@ -56,6 +56,6 @@ Cập nhật: 2026-12-07. **Đây là tài liệu chốt ý tưởng, chưa ph�
 ## Chưa được quyết định, tuyệt đối không tự thêm
 - Các Buff đã có thông số thực nghiệm, cấp 0–5 và nâng bằng XP ở bản 0.2.0; xem [buff-balance.md](buff-balance.md).
 - Thao tác/điều kiện kích hoạt và trị số cụ thể của Skill, Spell, Sacrifle.
-- Cơ chế Aura và phần thưởng.
+- Aura nằm ngoài dự án này; sẽ được phát triển ở một mod khác.
 
 **Lưu ý:** không tự chuyển đặc tính Skill hoặc Spell bị động trở lại hệ Buff.

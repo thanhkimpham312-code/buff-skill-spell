@@ -1,31 +1,36 @@
 # Buff, Skill and Spell
 
-**Minecraft Java 1.21.11 • Fabric • Java 21 — v0.8.0**
+**Minecraft Java 1.21.11 • Fabric • Java 21 — v0.9.0**
 
-## Buff và Skill
+## Hệ thống đã chốt
 
-13 Buff nâng bằng XP, menu Buff **B**. Năm Skill: Dash **1**, Parry **2** (đỡ đúng nhịp, tự phản công), Backstep **3**, Roll **4**, Block **5 giữ**.
+- **Aura** làm ở **mod riêng**, không có trong mod này.
+- **13 Buff** (menu `B`) và **5 Skill** (phím `1–5`).
+- **18 Spell**: 16 chủ động và 2 bị động. Tất cả cần sách để học, tối đa **3 Spell trang bị**, tính cả bị động. Menu **V**, dùng **6/7/8** cho 3 ô Spell; Double Jump dùng Space lần thứ hai khi ở trên không.
+- **5 Sacrifile**: Time Stop, World Splitter, Mirror World, Fate Reversal, Hollow Crown. Có thể học nhiều nhưng chỉ trang bị **1 Sacrifile** qua menu V và thi triển bằng **9**.
+- **Mana:** Khởi đầu 100 mana; mỗi Spell học được tăng +12 mana tối đa và +0,5 mana/giây hồi. Hồi cơ bản 1,6 mana/giây. Mức tiêu hao và hồi chiêu cụ thể do mod cân chỉnh.
+- **Loot sách trong rương công trình:** **70%** cơ hội xuất hiện 1 sách Spell và **50%** cơ hội độc lập xuất hiện 1 sách Sacrifile (trong số đúng 5 chiêu). Áp dụng cho rương sinh loot từ bảng `chests/*`; một rương có thể có cả hai, nhưng không phải mọi structure đều có rương.
+- **The Way:** Tạo đường **đá rộng 3 block**, kể cả giữa không trung, **tồn tại vĩnh viễn**. Có thể ghi đè địa hình/công trình, không bảo vệ tài sản (ngoại trừ bedrock, barrier và command block). **Hãy sao lưu thế giới trước khi sử dụng.**
 
-## Spell — phím V
+## Time Stop và Mirror World
 
-- **V** mở menu Spell và Sacrifile. Chỉ **3 Spell** được trang bị, **tính cả Spell bị động**. Sách có thể mở khóa nhiều Spell; Spell chưa trang bị không thể dùng.
-- **6, 7, 8** lần lượt thi triển Spell trong ô trang bị thứ nhất, thứ hai và thứ ba. Thứ tự tương ứng thứ tự thêm Spell vào menu V. Spell bị động chiếm ô nhưng tự hoạt động, không cần bấm. Double Jump vẫn kích hoạt bằng Space lần thứ hai khi đang trên không (hoặc bấm đúng phím ô Spell).
-- **9** thi triển **1 Sacrifile đang trang bị**. Có thể học nhiều sách Sacrifile nhưng chỉ một ở trong ô trang bị Sacrifile.
-- Các ô trang bị lưu qua chết và đăng nhập; server kiểm tra các yêu cầu trang bị/sử dụng.
-- Mana tối đa và hồi mana tăng theo **tổng số Spell đã học** chứ không phải số ô trang bị.
-- **Sách Spell** có 20% cơ hội xuất hiện trong rương loot công trình; **sách Sacrifile** có 5% cơ hội độc lập mỗi rương và chọn ngẫu nhiên trong đúng 5 loại được duyệt. Dùng chuột phải sách để học. Sách Sacrifile giữ ID cũ `*_sigil` để tương thích với thế giới trước đây. Xem [docs/spell-design.md](docs/spell-design.md).
+**Time Stop** (Sacrifile 1) kéo dài **10 giây**. Mod thử nghiệm hủy world tick ở tất cả dimension, chặn chuyển động/tương tác của người chơi khác, và cho phép riêng người thi triển được tick. Mục tiêu là dừng cả redstone, block tick, thời tiết, sinh vật, phóng thể và thời gian thế giới. **Giới hạn:** Các hình ảnh/particle/hoạt ảnh thuần client và những xử lý độc lập do mod khác kích hoạt có thể vẫn chạy.
 
-## 5 Sacrifile được duyệt
+**Mirror World** (Sacrifile 3 trong danh sách 5) giờ có dimension riêng `buff_skill_spell:mirror_realm`: đấu trường obsidian và ranh giới kính tím, cô lập sát thương trong 20 giây, đưa hai đấu sĩ về nơi xuất phát. Vị trí trở về được lưu để hỗ trợ hồi phục nếu người chơi đăng nhập lại sau sự cố. Cần **khởi động lại thế giới/máy chủ** để nhận dimension mới.
 
-| Sacrifile | Sức mạnh | Cái giá khác nhau |
-| --- | --- | --- |
-| **Time Stop** | Dừng tick thực thể 10 giây | **−4 tim tối đa khi trang bị**, niệm 8 giây, cần đầy mana rồi tiêu hết, Weakness 20 giây, hồi 30 phút |
-| **World Splitter** | Chém năng lượng theo đường nhìn 30 block | **−25% mana tối đa khi trang bị**, niệm 5 giây, dùng 250 điểm XP + 60% mana, cấm hồi máu 30 giây, hồi 25 phút |
-| **Mirror World** | Đấu trường 20 giây: cô lập sát thương giữa người niệm và mục tiêu | **−50% hiệu quả hồi máu khi trang bị**, niệm 7 giây, dùng 70% mana, Weakness II và Slowness II 30 giây, hồi 20 phút |
-| **Fate Reversal** | Phản lại lượng sát thương thật đã nhận từ kẻ tấn công trong 8 giây | Niệm 6 giây; tiêu **5 cấp XP** và 75% mana; **không hồi máu, giảm một nửa mana tối đa 90 giây**; hồi 20 phút |
-| **Hollow Crown** | Vòng kiếm hạt sáng tự đánh tối đa 2 mục tiêu gần nhất mỗi 0,6 giây, kéo dài 15 giây | Niệm 10 giây, tiêu 80% mana, **hy sinh một vũ khí kiếm/rìu cầm ở tay chính khi kích hoạt**; hồi 25 phút |
+## Cái giá Sacrifile
 
-Để thử sách Sacrifile mà không cần tìm rương:
+| Sacrifile | Giá phải trả |
+| --- | --- |
+| Time Stop | Trang bị: −4 tim tối đa; niệm 8 giây, cần đầy mana, tiêu hết mana; suy yếu 20 giây; hồi 30 phút |
+| World Splitter | Trang bị: −25% mana tối đa; 250 điểm XP, 60% mana; không hồi máu 30 giây; hồi 25 phút |
+| Mirror World | Trang bị: hồi máu −50%; niệm 7 giây, 70% mana; suy yếu/chậm 30 giây sau trận; hồi 20 phút |
+| Fate Reversal | 5 cấp XP, 75% mana; mất khả năng hồi máu và giảm 50% mana tối đa trong 90 giây; hồi 20 phút |
+| Hollow Crown | 80% mana, hiến tế một kiếm/rìu cầm tay chính khi bắt đầu; hồi 25 phút |
+
+## Thử nghiệm
+
+Bạn có thể tìm sách trong rương công trình hoặc dùng:
 
 ```mcfunction
 /give @s buff_skill_spell:time_stop_sigil
@@ -35,14 +40,12 @@
 /give @s buff_skill_spell:hollow_crown_sigil
 ```
 
-Chuột phải vào sách để học, nhấn **V** chọn một Sacrifile, nhấn **9** để niệm.
+Chuột phải vào sách để học, V để chọn trang bị, 9 để kích hoạt.
 
-**Giới hạn:** Hollow Crown mới có vòng kiếm hiển thị bằng hạt, chưa có mô hình 3D; vũ khí sẽ bị tiêu hủy **ngay khi kích hoạt** để tránh việc cất/sao chép vật phẩm trước lúc hết hiệu ứng. Time Stop chưa dừng block/redstone ticks. Mirror World hiện là **đấu trường có giới hạn và cô lập sát thương trong thế giới hiện tại**, chưa phải chiều không gian riêng. World Splitter không phá địa hình. Hệ thống còn cần kiểm thử thực tế.
+**Chưa thử gameplay trong Minecraft thực tế.** Build CI chỉ chứng minh Java biên dịch và JAR đóng gói, không bảo đảm dimension và mọi Mixin chạy an toàn khi chơi. **Sao lưu world trước khi cập nhật và sử dụng The Way**; cần restart game/server khi thêm dimension.
 
-Xem [docs/sacrifle-design.md](docs/sacrifle-design.md) và [docs/approved-design.md](docs/approved-design.md).
+Tài liệu: [Spell](docs/spell-design.md), [Sacrifile](docs/sacrifle-design.md).
 
 ## Build
 
-Tại [GitHub Actions](https://github.com/thanhkimpham312-code/buff-skill-spell/actions), chọn workflow **success**, tải artifact `buff-skill-spell-0.8.0`, giải nén và chép **buff-skill-spell-0.8.0.jar** vào `.minecraft/mods`. Xóa JAR cũ. Cần Fabric Loader và Fabric API đúng Minecraft 1.21.11.
-
-**Build thành công không tương đương kiểm thử trong trò chơi.** Phím **1–9** có thể trùng với phím chọn hotbar, gây kích hoạt cả hai chức năng; có thể đổi phím trong Controls. Chỉ rương loot chưa được tạo nội dung mới có cơ hội chứa sách.
+Mở [GitHub Actions](https://github.com/thanhkimpham312-code/buff-skill-spell/actions), chọn build thành công, tải artifact `buff-skill-spell-0.9.0`, giải nén JAR và thay JAR cũ trong `.minecraft/mods`. Cần Fabric Loader/Fabric API đúng Minecraft 1.21.11. Các phím 1–9 vẫn có thể trùng lựa chọn ô hotbar; đổi trong Controls nếu cần.

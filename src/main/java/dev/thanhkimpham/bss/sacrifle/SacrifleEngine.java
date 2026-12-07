@@ -13,6 +13,10 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -27,8 +31,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * First-pass World Splitter and Mirror World implementations.
- * Mirror World is a bounded, damage-isolated IN-WORLD arena, not a new dimension.
+ * Five approved Sacrifles. Mirror World has an isolated, flat custom dimension
+ * with separate duel arenas for multiple players and persistent return points.
  */
 public final class SacrifleEngine {
  private SacrifleEngine(){}
@@ -47,18 +51,26 @@ public final class SacrifleEngine {
  private static final int FATE_XP_LEVELS=5;
  private static final int SPLIT_XP_COST=250;
  private static final int MIRROR_DURATION=400; // 20s
+ private static final ResourceKey<Level> MIRROR_REALM=ResourceKey.create(
+   Registries.DIMENSION,Identifier.fromNamespaceAndPath("buff_skill_spell","mirror_realm"));
 
  private record Channel(SacrifleType type,ResourceKey<Level> world,Vec3 origin,
                        float yaw,float pitch,long finishes,UUID target){}
  private static final class Duel {
   final UUID caster,target;
-  final ResourceKey<Level> world;
+  final ResourceKey<Level> world,casterWorld,targetWorld;
   final Vec3 center,casterOrigin,targetOrigin;
+  final float casterYaw,casterPitch,targetYaw,targetPitch;
   final long end;
-  Duel(ServerPlayer p,LivingEntity enemy,long end){
+  Duel(ServerPlayer p,LivingEntity enemy,ServerLevel mirror,Vec3 center,long end){
    this.caster=p.getUUID();this.target=enemy.getUUID();
-   this.world=p.level().dimension();this.center=p.position();
-   this.casterOrigin=p.position();this.targetOrigin=enemy.position();this.end=end;
+   this.world=mirror.dimension();this.center=center;
+   this.casterWorld=p.level().dimension();
+   this.targetWorld=enemy.level().dimension();
+   this.casterOrigin=p.position();this.targetOrigin=enemy.position();
+   this.casterYaw=p.getYRot();this.casterPitch=p.getXRot();
+   this.targetYaw=enemy.getYRot();this.targetPitch=enemy.getXRot();
+   this.end=end;
   }
  }
  private static final Map<UUID,Channel> CHANNELS=new HashMap<>();
@@ -177,6 +189,63 @@ public final class SacrifleEngine {
   }
   return best;
  }
+ private static Vec3 arenaCenter(ServerPlayer p){
+  int cell=Math.floorMod(p.getUUID().hashCode(),10000);
+  return new Vec3((cell%100)*64.0+0.5,83.0,(cell/100)*64.0+0.5);
+ }
+ private static void buildArena(ServerLevel level,Vec3 center){
+  BlockPos base=BlockPos.containing(center).below();
+  for(int x=-10;x<=10;x++){
+   for(int z=-10;z<=10;z++){
+    BlockPos b=base.offset(x,0,z);
+    level.setBlock(b,Blocks.OBSIDIAN.defaultBlockState(),3);
+    int dist=x*x+z*z;
+    if(dist>=81){
+     for(int y=1;y<=5;y++)
+      level.setBlock(b.above(y),Blocks.PURPLE_STAINED_GLASS.defaultBlockState(),3);
+    }else{
+     for(int y=1;y<=5;y++)level.setBlock(b.above(y),Blocks.AIR.defaultBlockState(),3);
+    }
+   }
+  }
+  level.sendParticles(ParticleTypes.PORTAL,center.x,center.y+1,center.z,
+   100,4,1,4,0.12);
+ }
+ private static String saveReturn(ServerPlayer p){
+  Vec3 v=p.position();
+  return p.level().dimension().identifier()+"|"+v.x+"|"+v.y+"|"+v.z
+     +"|"+p.getYRot()+"|"+p.getXRot();
+ }
+ private static void returnPlayer(ServerPlayer p,ServerLevel target,Vec3 pos,
+                                 float yaw,float pitch){
+  if(target!=null&&p.isAlive()){
+   p.teleportTo(target,pos.x,pos.y,pos.z,Set.of(),yaw,pitch,false);
+  }
+  p.setAttached(SacrifleData.MIRROR_RETURN,"");
+ }
+ /** Recover safely from a server restart, timeout or disconnect during a duel. */
+ public static void recoverPlayer(ServerPlayer p){
+  if(p.level().dimension()!=MIRROR_REALM)return;
+  if(busy(p))return;
+  String saved=p.getAttachedOrElse(SacrifleData.MIRROR_RETURN,"");
+  try{
+   String[] a=saved.split("\\|");
+   if(a.length==6){
+    ResourceKey<Level> world=ResourceKey.create(Registries.DIMENSION,Identifier.parse(a[0]));
+    ServerLevel destination=((ServerLevel)p.level()).getServer().getLevel(world);
+    if(destination!=null){
+     returnPlayer(p,destination,new Vec3(Double.parseDouble(a[1]),
+       Double.parseDouble(a[2]),Double.parseDouble(a[3])),
+       Float.parseFloat(a[4]),Float.parseFloat(a[5]));
+     return;
+    }
+   }
+  }catch(RuntimeException ignored){}
+  // No usable return marker: avoid permanently trapping a player in a void realm.
+  ServerLevel home=((ServerLevel)p.level()).getServer().overworld();
+  BlockPos spawn=home.getSharedSpawnPos();
+  returnPlayer(p,home,Vec3.atBottomCenterOf(spawn.above()),p.getYRot(),p.getXRot());
+ }
  private static boolean inDuel(Entity e){
   for(Duel d:DUELS.values())if(e.getUUID().equals(d.caster)
      ||e.getUUID().equals(d.target))return true;
@@ -187,8 +256,14 @@ public final class SacrifleEngine {
   CHANNELS.remove(p.getUUID());
   FATES.remove(p.getUUID());
   CROWNS.remove(p.getUUID());
-  DUELS.values().removeIf(d->d.caster.equals(p.getUUID())
-      ||d.target.equals(p.getUUID()));
+  Iterator<Duel> duelIt=DUELS.values().iterator();
+  while(duelIt.hasNext()){
+   Duel d=duelIt.next();
+   if(!d.caster.equals(p.getUUID())&&!d.target.equals(p.getUUID()))continue;
+   MinecraftServer server=((ServerLevel)p.level()).getServer();
+   finishDuel(server,d);
+   duelIt.remove();
+  }
  }
 
  /** Physical, server-validated duel isolation: outsiders cannot attack or be attacked. */
@@ -271,10 +346,26 @@ public final class SacrifleEngine {
         ||living.distanceToSqr(p)>64||inDuel(living)){
      tell(p,"sacrifle.buff_skill_spell.cancelled");continue;
     }
-    ManaManager.spend(p,manaCost);
+    ServerLevel arena=server.getLevel(MIRROR_REALM);
+    if(arena==null){
+     tell(p,"sacrifle.buff_skill_spell.mirror_missing");continue;
+    }
+    Vec3 center=arenaCenter(p);
+    buildArena(arena,center);
+    Duel duel=new Duel(p,living,arena,center,arena.getGameTime()+MIRROR_DURATION);
+    if(living instanceof ServerPlayer targetPlayer)
+      targetPlayer.setAttached(SacrifleData.MIRROR_RETURN,saveReturn(targetPlayer));
+    p.setAttached(SacrifleData.MIRROR_RETURN,saveReturn(p));
+    teleport(p,arena,center.add(-2,0,0));
+    teleport(living,arena,center.add(2,0,0));
+    if(p.level()!=arena||arena.getEntity(living.getUUID())==null){
+     finishDuel(server,duel);
+     tell(p,"sacrifle.buff_skill_spell.cancelled");continue;
+    }
+    if(!ManaManager.spend(p,manaCost)){finishDuel(server,duel);continue;}
     p.setAttached(SacrifleData.MIRROR_LAST,now);
-    DUELS.put(p.getUUID(),new Duel(p,living,now+MIRROR_DURATION));
-    effect(level,p.position(),ParticleTypes.PORTAL,70);
+    DUELS.put(p.getUUID(),duel);
+    effect(arena,center,ParticleTypes.PORTAL,70);
    }
    broadcast(p,"sacrifle.buff_skill_spell.activated");
   }
@@ -290,12 +381,7 @@ public final class SacrifleEngine {
    if(caster==null||caster.level()!=level||!caster.isAlive()
        ||target==null||!target.isAlive()||level.getGameTime()>=d.end){
     duelIterator.remove();
-    if(caster!=null&&caster.level()==level){
-     caster.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,600,1));
-     caster.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,600,1));
-     if(caster.isAlive())teleport(caster,level,d.casterOrigin);
-    }
-    if(target!=null&&target.isAlive())teleport(target,level,d.targetOrigin);
+    finishDuel(server,d);
     continue;
    }
 
@@ -374,6 +460,23 @@ public final class SacrifleEngine {
   }
  }
 
+ private static void finishDuel(MinecraftServer server,Duel d){
+  ServerLevel home=server.getLevel(d.casterWorld);
+  ServerLevel otherHome=server.getLevel(d.targetWorld);
+  ServerPlayer p=server.getPlayerList().getPlayer(d.caster);
+  ServerLevel arena=server.getLevel(d.world);
+  Entity target=arena==null?null:arena.getEntity(d.target);
+  if(p!=null){
+   p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,600,1));
+   p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,600,1));
+   returnPlayer(p,home,d.casterOrigin,d.casterYaw,d.casterPitch);
+  }
+  if(target instanceof ServerPlayer other){
+   returnPlayer(other,otherHome,d.targetOrigin,d.targetYaw,d.targetPitch);
+  }else if(target!=null&&target.isAlive()&&otherHome!=null){
+   teleport(target,otherHome,d.targetOrigin);
+  }
+ }
  private static void splitter(ServerPlayer p,ServerLevel level){
   Vec3 forward=p.getLookAngle().normalize();
   Vec3 start=p.getEyePosition();

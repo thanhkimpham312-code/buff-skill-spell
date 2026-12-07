@@ -32,6 +32,7 @@ public final class BuffSkillSpellMod implements ModInitializer {
         SacrifleData.EQUIPPED.toString();
         SacrifleData.WORLD_LAST.toString();
         SacrifleData.MIRROR_LAST.toString();
+        SacrifleData.MIRROR_RETURN.toString();
         SacrifleData.WORLD_HEAL_LOCK.toString();
         SacrifleData.FATE_LAST.toString();
         SacrifleData.HOLLOW_LAST.toString();
@@ -94,11 +95,13 @@ public final class BuffSkillSpellMod implements ModInitializer {
             BuffManager.sync(handler.player);
             ManaManager.sync(handler.player);
             SacrifleManager.sync(handler.player);
+            SacrifleEngine.recoverPlayer(handler.player);
         });
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             TimeStopManager.tick(server);
-            SacrifleEngine.tick(server);
+            // All other Sacrifle timers/effects pause with the world.
+            if(!TimeStopManager.anyTimeStopped())SacrifleEngine.tick(server);
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 TimeStopManager.applyPenalty(player);
                 if (TimeStopManager.frozen((net.minecraft.server.level.ServerLevel)player.level(),player)) continue;

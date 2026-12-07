@@ -240,10 +240,22 @@ public final class SpellEngine {
         level.sendParticles(type,v.x,v.y+1,v.z,count,0.4,0.8,0.4,0.05);
     }
     private static void placeWay(ServerPlayer p,ServerLevel level){
-        // Only air is replaced: never overwrite structures, liquids or player blocks.
-        BlockPos below=BlockPos.containing(p.getX(),p.getY()-0.2,p.getZ());
-        if(!level.isOutsideBuildHeight(below)&&level.isEmptyBlock(below)){
-            level.setBlock(below,Blocks.STONE.defaultBlockState(),3);
+        // Three-block-wide, permanent STONE path, even in mid-air. The owner
+        // explicitly allows it to overwrite buildings and existing terrain.
+        // Never overwrite unbreakable bedrock, command blocks or world borders.
+        BlockPos center=BlockPos.containing(p.getX(),p.getY()-0.2,p.getZ());
+        Vec3 look=p.getLookAngle();
+        boolean movingAlongX=Math.abs(look.x)>=Math.abs(look.z);
+        for(int side=-1;side<=1;side++){
+            BlockPos pos=movingAlongX?center.offset(0,0,side):center.offset(side,0,0);
+            if(level.isOutsideBuildHeight(pos)||!level.getWorldBorder().isWithinBounds(pos))continue;
+            if(level.getBlockState(pos).is(Blocks.BEDROCK)||
+               level.getBlockState(pos).is(Blocks.BARRIER)||
+               level.getBlockState(pos).is(Blocks.COMMAND_BLOCK)||
+               level.getBlockState(pos).is(Blocks.CHAIN_COMMAND_BLOCK)||
+               level.getBlockState(pos).is(Blocks.REPEATING_COMMAND_BLOCK))continue;
+            if(!level.getBlockState(pos).is(Blocks.STONE))
+                level.setBlock(pos,Blocks.STONE.defaultBlockState(),3);
         }
     }
     private static void shockwave(ServerPlayer p,ServerLevel level,State s){

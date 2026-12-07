@@ -3,7 +3,7 @@
   "id": "buff_skill_spell",
   "version": "${version}",
   "name": "Buff, Skill and Spell",
-  "description": "Upgradeable Buff system for Minecraft 1.21.11.",
+  "description": "Upgradeable Buffs, Skills, Spells and five rare Sacrifles for Minecraft 1.21.11.",
   "authors": ["thanhkimpham312-code"],
   "contact": {"sources":"https://github.com/thanhkimpham312-code/buff-skill-spell"},
   "license": "All-Rights-Reserved",
@@ -20,4 +20,3 @@
     "fabric-api": "*"
   }
 }
-

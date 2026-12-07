@@ -1,4 +1,4 @@
-# Spell — thiết kế và triển khai v0.8.0
+# Spell — thiết kế và triển khai v0.9.0
 
 ## Đã phê duyệt
 
@@ -11,7 +11,7 @@
 ## Cách học và mana
 
 - Không có Spell nào được mở khóa sẵn. Tất cả 18 Spell, kể cả bị động, đều cần **sách ma pháp** tương ứng.
-- Sách ma pháp có 20% cơ hội xuất hiện trong các **rương loot công trình** có đường dẫn loot table `*/chests/*` (bao gồm vanilla và mod khác dùng quy ước chests/) (đền, hầm mỏ, thành cổ, làng, pháo đài, v.v.); các structure không có rương loot không thể đảm bảo có sách.
+- Sách ma pháp có 70% cơ hội xuất hiện trong các **rương loot công trình** có đường dẫn loot table `*/chests/*` (bao gồm vanilla và mod khác dùng quy ước chests/) (đền, hầm mỏ, thành cổ, làng, pháo đài, v.v.); các structure không có rương loot không thể đảm bảo có sách.
 - Dùng chuột phải sách để học. Sách đã học không bị tiêu thụ lại. Trạng thái học và mana lưu lại khi chết/đăng nhập.
 - Mana cơ sở: **100**, tăng **12** mỗi Spell đã học, cả bị động. Hồi cơ sở **1.6 mana/giây**, tăng thêm **0.5 mana/giây** mỗi Spell đã học.
 - Thanh mana **dài và mảnh phía trên hotbar**. Nhấn **V** mở menu trang bị **3 Spell (kể cả bị động)**. Nhấn **6, 7, 8** để thi triển trực tiếp Spell ở ô tương ứng (ô 1, 2, 3); thứ tự ô là thứ tự trang bị, không theo danh sách tên Spell. Spell bị động tự hoạt động khi chiếm ô. **Double Jump:** phải học và trang bị, bấm Space lần thứ hai trên không (hoặc bấm phím 6/7/8 tương ứng), tiêu 12 mana. Những Spell đã học nhưng chưa trang bị không hoạt động.
@@ -29,7 +29,7 @@
 | False Reality | 25 | 10 | Tạo bóng ảo bằng hạt quanh người trong 8 giây |
 | Impossible Rain | 30 | 12 | Mưa hạt dị thường gây chậm trong 8 giây |
 | Rewind | 30 | 10 | Quay về vị trí trước ~5 giây, giữ nguyên HP/vật phẩm |
-| The Way | 12 | 6 | Tạo **đá thật** dưới chân liên tục 8 giây, kể cả trên không; chỉ thay khối không khí |
+| The Way | 12 | 6 | Tạo **đường đá rộng 3 block**, cả trên không, tồn tại vĩnh viễn và có thể ghi đè công trình |
 | Double Jump | 12 | Không | Nhảy thêm 1 lần trên không, lần nhấn Space thứ hai |
 | Space Stitch | 36 | 15 | Đánh dấu 2 đầu cổng, dịch chuyển qua lại trong phạm vi đã đặt |
 | Time Debt | 24 | 12 | Tốc độ tăng 7 giây, sau đó bị chậm 7 giây |
@@ -44,7 +44,7 @@
 
 - **False Reality:** Hiện chỉ tạo **bóng ảnh bằng hiệu ứng hạt**, chưa tạo bản sao người chơi có model/skin và hệ AI đánh lừa quái. Chưa nên coi là hoàn thiện.
 - **Impossible Rain:** Hiệu ứng mưa hạt và giảm tốc, chưa mô phỏng vật lý dòng nước chảy ngược thật.
-- **The Way:** Đường đá đặt thật và tồn tại trong thế giới; có thể ảnh hưởng địa hình dù không ghi đè khối hiện hữu. Tránh dùng tại công trình cần giữ nguyên.
+- **The Way:** Đá tồn tại **vĩnh viễn**, hình thành đường **rộng 3 block** và có thể ghi đè công trình/địa hình. Chỉ loại trừ bedrock, barrier và command block. Nên sao lưu thế giới.
 - **Still Frame:** Dừng các phóng thể có entity, không dừng mọi hoạt ảnh hoặc khối rơi.
 - Chưa kiểm thử gameplay thực tế trong Minecraft. Tất cả thông số là cân bằng thử nghiệm để điều chỉnh sau.
 

@@ -24,6 +24,9 @@ public final class SacrifleData {
  public static final AttachmentType<Long> WORLD_LAST=AttachmentRegistry.create(
   Identifier.fromNamespaceAndPath(BuffSkillSpellMod.MOD_ID,"world_splitter_last"),
   b->b.initializer(()->-30000L).persistent(Codec.LONG).copyOnDeath());
+ public static final AttachmentType<String> MIRROR_RETURN=AttachmentRegistry.create(
+  Identifier.fromNamespaceAndPath(BuffSkillSpellMod.MOD_ID,"mirror_realm_return"),
+  b->b.initializer(()->"").persistent(Codec.STRING).copyOnDeath());
  public static final AttachmentType<Long> MIRROR_LAST=AttachmentRegistry.create(
   Identifier.fromNamespaceAndPath(BuffSkillSpellMod.MOD_ID,"mirror_world_last"),
   b->b.initializer(()->-24000L).persistent(Codec.LONG).copyOnDeath());
