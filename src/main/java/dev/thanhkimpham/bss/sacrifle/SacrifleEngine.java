@@ -70,7 +70,7 @@ public final class SacrifleEngine {
   long now=level.getGameTime();
   long last=p.getAttachedOrElse(type==SacrifleType.WORLD_SPLITTER?
    SacrifleData.WORLD_LAST:SacrifleData.MIRROR_LAST,
-   type==SacrifleType.WORLD_SPLITTER?-SPLIT_COOLDOWN:-MIRROR_COOLDOWN);
+   type==SacrifleType.WORLD_SPLITTER?-(long)SPLIT_COOLDOWN:-(long)MIRROR_COOLDOWN);
   int cool=type==SacrifleType.WORLD_SPLITTER?SPLIT_COOLDOWN:MIRROR_COOLDOWN;
   if(now-last<cool){
    p.displayClientMessage(Component.translatable("sacrifle.buff_skill_spell.cooldown",
