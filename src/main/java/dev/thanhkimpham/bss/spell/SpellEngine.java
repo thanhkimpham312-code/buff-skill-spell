@@ -22,6 +22,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.block.Blocks;
@@ -59,7 +60,15 @@ public final class SpellEngine {
         long linkUntil;
     }
     private static State state(ServerPlayer p){return STATES.computeIfAbsent(p.getUUID(),u->new State());}
-    public static void clear(ServerPlayer p){STATES.remove(p.getUUID());}
+    public static void clear(ServerPlayer p){
+        State state=STATES.remove(p.getUUID());
+        if(state!=null)for(FrozenShot shot:state.frozenShots){
+            if(shot.entity.isAlive()){
+                shot.entity.setDeltaMovement(shot.velocity);
+                shot.entity.setNoGravity(shot.noGravity);
+            }
+        }
+    }
 
     public static void handle(ServerPlayer p,int action){
         if(!p.isAlive()||p.isSpectator())return;
@@ -235,6 +244,9 @@ public final class SpellEngine {
     public static void tick(ServerPlayer p){
         State s=state(p);long now=p.tickCount;
         if(p.onGround())s.usedDoubleJump=false;
+        if(s.linkUntil>0&&now>=s.linkUntil){
+            s.linkUntil=0;s.linkedA=null;s.linkedB=null;
+        }
         if(now%5==0){
             if(s.positions.size()>=20)s.positions.removeFirst();
             s.positions.addLast(p.position());
@@ -260,6 +272,10 @@ public final class SpellEngine {
                 level.sendParticles(ParticleTypes.END_ROD,p.getX(),p.getY()+1,p.getZ(),12,4,1,4,0.03);
             }
             if(s.illusionUntil>now&&now%4==0){
+                // Temporarily interrupt hostile targeting while illusion afterimages orbit.
+                for(LivingEntity e:nearby(p,8)){
+                    if(e instanceof Mob mob&&mob.getTarget()==p)mob.setTarget(null);
+                }
                 // Spectral afterimages at three offset positions; harmless visual decoys.
                 for(int i=0;i<3;i++){
                     double angle=(now*0.08+i*Math.PI*2/3);
@@ -281,6 +297,10 @@ public final class SpellEngine {
                             s.lineNormal.z*(side>=0?0.8:-0.8));
                     }
                 }
+            }
+            if(s.portalEnd!=null&&s.portalStart!=null&&s.portalUntil>now&&now%6==0){
+                particles(level,s.portalStart,ParticleTypes.PORTAL,12);
+                particles(level,s.portalEnd,ParticleTypes.PORTAL,12);
             }
             if(s.portalEnd!=null&&s.portalStart!=null&&s.portalUntil>now&&now>=s.portalCooldown){
                 for(LivingEntity e:level.getEntitiesOfClass(LivingEntity.class,
