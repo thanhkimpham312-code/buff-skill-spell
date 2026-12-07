@@ -39,6 +39,7 @@ public final class BuffSkillSpellMod implements ModInitializer {
         SacrifleData.FATE_MANA_LOCK.toString();
         TimeStopSigil.register();
         SacrifleSigils.register();
+        SacrifleBooks.register();
 
         PayloadTypeRegistry.playC2S().register(UpgradeBuffC2SPayload.ID, UpgradeBuffC2SPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(BuffStateS2CPayload.ID, BuffStateS2CPayload.CODEC);

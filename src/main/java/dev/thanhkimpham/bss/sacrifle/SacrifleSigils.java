@@ -14,7 +14,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 
-/** Additional Sacrifle teaching sigils; not inserted into ordinary Spell loot. */
+/** Legacy sigil IDs are retained: these items are Sacrifle books in loot. */
 public final class SacrifleSigils {
  private SacrifleSigils(){}
  private static Item register(SacrifleType type){
@@ -28,6 +28,15 @@ public final class SacrifleSigils {
  private static final Item FATE=register(SacrifleType.FATE_REVERSAL);
  private static final Item HOLLOW=register(SacrifleType.HOLLOW_CROWN);
  public static void register(){WORLD.toString();MIRROR.toString();FATE.toString();HOLLOW.toString();}
+ public static Item book(SacrifleType type){
+  return switch(type){
+   case TIME_STOP -> TimeStopSigil.book();
+   case WORLD_SPLITTER -> WORLD;
+   case MIRROR_WORLD -> MIRROR;
+   case FATE_REVERSAL -> FATE;
+   case HOLLOW_CROWN -> HOLLOW;
+  };
+ }
  private static final class Sigil extends Item {
   private final SacrifleType type;
   private Sigil(SacrifleType type,Properties properties){super(properties);this.type=type;}

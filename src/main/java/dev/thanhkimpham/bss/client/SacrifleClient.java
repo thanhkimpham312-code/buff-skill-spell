@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 
-/** One active Sacrifle, equipped through the V menu, cast with K. */
+/** One active Sacrifle, equipped through the V menu, cast with 9. */
 public final class SacrifleClient {
  private SacrifleClient(){}
  private static String owned="";
@@ -20,7 +20,7 @@ public final class SacrifleClient {
     if(ctx.client().screen instanceof SpellLoadoutScreen menu)menu.refresh();
    }));
   KeyMapping key=KeyBindingHelper.registerKeyBinding(new KeyMapping(
-   "key.buff_skill_spell.time_stop",InputConstants.Type.KEYSYM,InputConstants.KEY_K,
+   "key.buff_skill_spell.time_stop",InputConstants.Type.KEYSYM,InputConstants.KEY_9,
    BuffSkillSpellClient.CATEGORY));
   ClientTickEvents.END_CLIENT_TICK.register(client->{
    if(client.player==null){owned="";equipped=-1;return;}

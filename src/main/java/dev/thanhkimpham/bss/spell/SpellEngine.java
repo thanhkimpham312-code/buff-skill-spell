@@ -75,6 +75,17 @@ public final class SpellEngine {
     public static void handle(ServerPlayer p,int action){
         if(!p.isAlive()||p.isSpectator()||TimeStopManager.casting(p)
           ||SacrifleEngine.channeling(p))return;
+        if(action>=3&&action<=5){
+            SpellType chosen=ManaManager.spellInSlot(p,action-3);
+            if(chosen==null){error(p,"spell.buff_skill_spell.empty_slot");return;}
+            if(chosen.passive()){
+                error(p,"spell.buff_skill_spell.passive_slot");return;
+            }
+            if(chosen==SpellType.DOUBLE_JUMP){doubleJump(p);return;}
+            cast(p,chosen);
+            return;
+        }
+        // Retain legacy packet actions for cross-version save stability.
         if(action==0){ManaManager.next(p);return;}
         if(action==2){doubleJump(p);return;}
         if(action==1)cast(p);
@@ -96,7 +107,9 @@ public final class SpellEngine {
     }
 
     public static void cast(ServerPlayer p){
-        SpellType spell=ManaManager.selected(p);
+        cast(p,ManaManager.selected(p));
+    }
+    private static void cast(ServerPlayer p,SpellType spell){
         if(spell==null){error(p,"spell.buff_skill_spell.no_spell");return;}
         if(!ManaManager.equipped(p,spell)||spell.passive())return;
         if(spell==SpellType.DOUBLE_JUMP){

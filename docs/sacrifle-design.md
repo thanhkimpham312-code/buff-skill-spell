@@ -1,4 +1,4 @@
-# Sacrifile — v0.7.0 (5 chiêu đã duyệt)
+# Sacrifile — v0.8.0 (5 chiêu đã duyệt)
 
 **Danh sách cuối cùng gồm đúng 5 Sacrifile**, không có Godslayer, Phantom Execution, Lawbreaker hoặc chiêu thứ sáu:
 
@@ -10,8 +10,8 @@
 
 ## Quy tắc trang bị và sở hữu
 
-- Người chơi có thể học nhiều Sacrifile từ ấn chú nhưng **chỉ trang bị 1** qua menu **V**, dùng **K** để kích hoạt.
-- Ấn chú Sacrifile chỉ được cấp bằng `/give` để thử nghiệm; chưa có cơ chế tìm trong Survival vì chưa được chốt.
+- Người chơi có thể học nhiều Sacrifile từ **sách Sacrifile**, nhưng **chỉ trang bị 1** qua menu **V**, dùng **9** để kích hoạt. Sách Sacrifile có **5% cơ hội độc lập** xuất hiện trong mỗi rương loot công trình phù hợp; nếu xuất hiện sẽ chọn ngẫu nhiên một trong 5 loại (cơ hội như nhau).
+- Có thể loot sách Sacrifile trong Survival từ các rương mới dùng loot table `chests/*`. Những cấu trúc không có loại rương này không bảo đảm có sách. Vật phẩm **giữ ID cũ** `*_sigil` để bảo toàn thế giới đã tạo trước đó, nhưng hiển thị bằng tên **Sách Sacrifile**. Vẫn có thể dùng lệnh `/give @s buff_skill_spell:time_stop_sigil` để thử.
 - Thời gian niệm bất động, hiển thị hạt sáng và cảnh báo.
 - Tất cả khoản mana, XP, trạng thái học và hồi chiêu đều được xử lý phía server; thời gian cooldown được lưu xuyên chết/đăng nhập.
 

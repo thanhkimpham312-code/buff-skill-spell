@@ -12,7 +12,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
-/** Test item, not worldgen loot; Sacrifle acquisition will be designed separately. */
+/** Time Stop book; preserve the historical item registry ID. */
 public final class TimeStopSigil extends Item {
  private TimeStopSigil(Properties props){super(props);}
  private static final Item INSTANCE;
@@ -23,6 +23,7 @@ public final class TimeStopSigil extends Item {
      new Item.Properties().setId(key).stacksTo(1)));
  }
  public static void register(){INSTANCE.toString();}
+ public static Item book(){return INSTANCE;}
  @Override public InteractionResult use(Level level,Player player,InteractionHand hand){
   if(level.isClientSide())return InteractionResult.SUCCESS;
   if(!(player instanceof ServerPlayer p))return InteractionResult.PASS;

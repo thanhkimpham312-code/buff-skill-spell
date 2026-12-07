@@ -72,6 +72,9 @@ public final class SpellLoadoutScreen extends Screen {
     SpellType spell=SpellType.values()[index];
     graphics.drawString(font,Component.translatable(spell.nameKey()),
      left+7,top+52+row*25,0xFFFFFF);
+    int slot=SpellHudClient.slotOf(index);
+    if(slot>=0)graphics.drawString(font,"["+(6+slot)+"]",
+      left+170,top+52+row*25,0x88FFAA);
    }
   }
   int count=sacrifles?SacrifleType.values().length:SpellType.values().length;

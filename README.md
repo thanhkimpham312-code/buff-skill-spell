@@ -1,6 +1,6 @@
 # Buff, Skill and Spell
 
-**Minecraft Java 1.21.11 • Fabric • Java 21 — v0.7.0**
+**Minecraft Java 1.21.11 • Fabric • Java 21 — v0.8.0**
 
 ## Buff và Skill
 
@@ -9,11 +9,11 @@
 ## Spell — phím V
 
 - **V** mở menu Spell và Sacrifile. Chỉ **3 Spell** được trang bị, **tính cả Spell bị động**. Sách có thể mở khóa nhiều Spell; Spell chưa trang bị không thể dùng.
-- **M** đổi Spell đang trang bị; **C** thi triển; **Space lần hai** để Double Jump nếu đã trang bị.
-- **K** thi triển **1 Sacrifile đang trang bị**. Có thể học nhiều ấn chú nhưng chỉ một ở trong ô Sacrifile.
+- **6, 7, 8** lần lượt thi triển Spell trong ô trang bị thứ nhất, thứ hai và thứ ba. Thứ tự tương ứng thứ tự thêm Spell vào menu V. Spell bị động chiếm ô nhưng tự hoạt động, không cần bấm. Double Jump vẫn kích hoạt bằng Space lần thứ hai khi đang trên không (hoặc bấm đúng phím ô Spell).
+- **9** thi triển **1 Sacrifile đang trang bị**. Có thể học nhiều sách Sacrifile nhưng chỉ một ở trong ô trang bị Sacrifile.
 - Các ô trang bị lưu qua chết và đăng nhập; server kiểm tra các yêu cầu trang bị/sử dụng.
 - Mana tối đa và hồi mana tăng theo **tổng số Spell đã học** chứ không phải số ô trang bị.
-- Sách ma pháp trong rương công trình vẫn hoạt động. Xem [docs/spell-design.md](docs/spell-design.md).
+- **Sách Spell** có 20% cơ hội xuất hiện trong rương loot công trình; **sách Sacrifile** có 5% cơ hội độc lập mỗi rương và chọn ngẫu nhiên trong đúng 5 loại được duyệt. Dùng chuột phải sách để học. Sách Sacrifile giữ ID cũ `*_sigil` để tương thích với thế giới trước đây. Xem [docs/spell-design.md](docs/spell-design.md).
 
 ## 5 Sacrifile được duyệt
 
@@ -25,7 +25,7 @@
 | **Fate Reversal** | Phản lại lượng sát thương thật đã nhận từ kẻ tấn công trong 8 giây | Niệm 6 giây; tiêu **5 cấp XP** và 75% mana; **không hồi máu, giảm một nửa mana tối đa 90 giây**; hồi 20 phút |
 | **Hollow Crown** | Vòng kiếm hạt sáng tự đánh tối đa 2 mục tiêu gần nhất mỗi 0,6 giây, kéo dài 15 giây | Niệm 10 giây, tiêu 80% mana, **hy sinh một vũ khí kiếm/rìu cầm ở tay chính khi kích hoạt**; hồi 25 phút |
 
-Để thử Sacrifile (ấn chú chưa xuất hiện trong loot thường):
+Để thử sách Sacrifile mà không cần tìm rương:
 
 ```mcfunction
 /give @s buff_skill_spell:time_stop_sigil
@@ -35,7 +35,7 @@
 /give @s buff_skill_spell:hollow_crown_sigil
 ```
 
-Chuột phải vào ấn chú để học, nhấn **V** chọn một Sacrifile, nhấn **K** để niệm.
+Chuột phải vào sách để học, nhấn **V** chọn một Sacrifile, nhấn **9** để niệm.
 
 **Giới hạn:** Hollow Crown mới có vòng kiếm hiển thị bằng hạt, chưa có mô hình 3D; vũ khí sẽ bị tiêu hủy **ngay khi kích hoạt** để tránh việc cất/sao chép vật phẩm trước lúc hết hiệu ứng. Time Stop chưa dừng block/redstone ticks. Mirror World hiện là **đấu trường có giới hạn và cô lập sát thương trong thế giới hiện tại**, chưa phải chiều không gian riêng. World Splitter không phá địa hình. Hệ thống còn cần kiểm thử thực tế.
 
@@ -43,6 +43,6 @@ Xem [docs/sacrifle-design.md](docs/sacrifle-design.md) và [docs/approved-design
 
 ## Build
 
-Tại [GitHub Actions](https://github.com/thanhkimpham312-code/buff-skill-spell/actions), chọn workflow **success**, tải artifact `buff-skill-spell-0.7.0`, giải nén và chép **buff-skill-spell-0.7.0.jar** vào `.minecraft/mods`. Xóa JAR cũ. Cần Fabric Loader và Fabric API đúng Minecraft 1.21.11.
+Tại [GitHub Actions](https://github.com/thanhkimpham312-code/buff-skill-spell/actions), chọn workflow **success**, tải artifact `buff-skill-spell-0.8.0`, giải nén và chép **buff-skill-spell-0.8.0.jar** vào `.minecraft/mods`. Xóa JAR cũ. Cần Fabric Loader và Fabric API đúng Minecraft 1.21.11.
 
-**Build thành công không tương đương kiểm thử trong trò chơi.** Phím 1–5 có thể trùng phím chọn hotbar; đổi trong Controls nếu cần.
+**Build thành công không tương đương kiểm thử trong trò chơi.** Phím **1–9** có thể trùng với phím chọn hotbar, gây kích hoạt cả hai chức năng; có thể đổi phím trong Controls. Chỉ rương loot chưa được tạo nội dung mới có cơ hội chứa sách.

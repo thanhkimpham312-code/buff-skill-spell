@@ -37,6 +37,14 @@ public final class ManaManager {
  public static boolean equipped(ServerPlayer p,SpellType s){
   return knows(p,s)&&slots(p).contains(s.key());
  }
+ public static SpellType spellInSlot(ServerPlayer p,int index){
+  if(index<0||index>=MAX_SLOTS)return null;
+  List<String> names=slots(p);
+  if(index>=names.size())return null;
+  for(SpellType spell:SpellType.values())
+   if(spell.key().equals(names.get(index))&&equipped(p,spell))return spell;
+  return null;
+ }
  public static boolean toggle(ServerPlayer p,int index){
   SpellType type=SpellType.fromIndex(index);
   if(type==null||!knows(p,type))return false;
@@ -111,14 +119,12 @@ public final class ManaManager {
   if(p.tickCount%10==0)sync(p);
  }
  public static void sync(ServerPlayer p){
-  StringBuilder known=new StringBuilder(),equipped=new StringBuilder();
-  for(SpellType s:SpellType.values()){
-   known.append(knows(p,s)?'1':'0');
-   equipped.append(equipped(p,s)?'1':'0');
-  }
+  StringBuilder known=new StringBuilder();
+  for(SpellType s:SpellType.values())known.append(knows(p,s)?'1':'0');
+  String equipped=String.join(",",slots(p));
   SpellType selected=selected(p);
   ServerPlayNetworking.send(p,new SpellStateS2CPayload(
-   known.toString(),equipped.toString(),mana(p),maximum(p),
+   known.toString(),equipped,mana(p),maximum(p),
    selected==null?-1:selected.ordinal()));
  }
 }

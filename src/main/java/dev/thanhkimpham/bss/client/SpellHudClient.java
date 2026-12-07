@@ -24,16 +24,36 @@ public final class SpellHudClient {
  private static final KeyMapping OPEN=KeyBindingHelper.registerKeyBinding(
   new KeyMapping("key.buff_skill_spell.spell_menu",InputConstants.Type.KEYSYM,
    InputConstants.KEY_V,BuffSkillSpellClient.CATEGORY));
- private static final KeyMapping NEXT=KeyBindingHelper.registerKeyBinding(
-  new KeyMapping("key.buff_skill_spell.next_spell",InputConstants.Type.KEYSYM,
-   InputConstants.KEY_M,BuffSkillSpellClient.CATEGORY));
- private static final KeyMapping CAST=KeyBindingHelper.registerKeyBinding(
-  new KeyMapping("key.buff_skill_spell.cast_spell",InputConstants.Type.KEYSYM,
-   InputConstants.KEY_C,BuffSkillSpellClient.CATEGORY));
+ private static final KeyMapping SPELL_6=registerSlot("spell_slot_1",InputConstants.KEY_6);
+ private static final KeyMapping SPELL_7=registerSlot("spell_slot_2",InputConstants.KEY_7);
+ private static final KeyMapping SPELL_8=registerSlot("spell_slot_3",InputConstants.KEY_8);
+ private static KeyMapping registerSlot(String name,int key){
+  return KeyBindingHelper.registerKeyBinding(new KeyMapping(
+   "key.buff_skill_spell."+name,InputConstants.Type.KEYSYM,key,
+   BuffSkillSpellClient.CATEGORY));
+ }
+ private static void sendSlot(KeyMapping mapping,int slot){
+  while(mapping.consumeClick())
+   ClientPlayNetworking.send(new SpellActionC2SPayload(3+slot));
+ }
 
  public static boolean knows(int index){return index>=0&&index<known.length()&&known.charAt(index)=='1';}
- public static boolean equipped(int index){return index>=0&&index<equipped.length()&&equipped.charAt(index)=='1';}
- public static int usedSlots(){int n=0;for(char c:equipped.toCharArray())if(c=='1')n++;return n;}
+ // The server synchronizes ordered comma-separated spell IDs, so the key
+ // order exactly matches the equipment order stored in SpellData.EQUIPPED.
+ private static String[] equippedKeys(){
+  return equipped.isEmpty()?new String[0]:equipped.split(",");
+ }
+ public static int slotOf(int index){
+  SpellType spell=SpellType.fromIndex(index);
+  if(spell==null)return -1;
+  String[] keys=equippedKeys();
+  for(int i=0;i<keys.length&&i<3;i++){
+   if(spell.key().equals(keys[i]))return i;
+  }
+  return -1;
+ }
+ public static boolean equipped(int index){return slotOf(index)>=0;}
+ public static int usedSlots(){return Math.min(3,equippedKeys().length);}
  public static float currentMana(){return mana;}
  public static float maxMana(){return maxMana;}
 
@@ -54,11 +74,9 @@ public final class SpellHudClient {
     graphics.fill(x,y,x+w,y+4,0xFF33234B);
     int filled=Math.max(0,Math.min(w,Math.round(w*mana/Math.max(1,maxMana))));
     graphics.fill(x,y,x+filled,y+4,0xFF9569E5);
-    SpellType spell=SpellType.fromIndex(selected);
-    if(spell!=null){
-     graphics.drawCenteredString(client.font,Component.translatable(spell.nameKey()),
-      graphics.guiWidth()/2,y-12,0xFFCAAFFF);
-    }
+    graphics.drawCenteredString(client.font,
+     Component.translatable("gui.buff_skill_spell.hotkey_hint"),
+     graphics.guiWidth()/2,y-12,0xFFCAAFFF);
    });
   ClientTickEvents.END_CLIENT_TICK.register(client->{
    if(client.player==null){
@@ -73,8 +91,9 @@ public final class SpellHudClient {
      ClientPlayNetworking.send(new SacrifleEquipC2SPayload(-1));
     }
     if(client.screen==null){
-     while(NEXT.consumeClick())ClientPlayNetworking.send(new SpellActionC2SPayload(0));
-     while(CAST.consumeClick())ClientPlayNetworking.send(new SpellActionC2SPayload(1));
+     sendSlot(SPELL_6,0);
+     sendSlot(SPELL_7,1);
+     sendSlot(SPELL_8,2);
     }
    }
    boolean space=client.options.keyJump.isDown();
