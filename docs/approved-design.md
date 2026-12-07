@@ -25,6 +25,11 @@ Cập nhật: 2026-12-07. **Đây là tài liệu chốt ý tưởng, chưa ph�
 - **Berserker:** tấn công liên tục tích lũy sức mạnh, ngắt chuỗi quá lâu làm mất cộng dồn.
 - **Undying Will:** có cơ hội sống sót với 1 HP khi chịu sát thương chí tử; hồi chiêu rất dài.
 
+
+## SPELL chủ động đã duyệt (chưa triển khai)
+
+10 Spell: **Gravity Shift, Still Frame, Echo, Soul Link, Zero Friction, False Reality, Impossible Rain, Rewind, The Way, Double Jump**. Chi tiết và 8 đề xuất mới xem [spell-design.md](spell-design.md). **The Way** tạo đường bằng đá ngay dưới hướng di chuyển của người chơi, kể cả trên không; **Double Jump** cho phép nhảy thêm lần nữa khi đang ở trên không. Chưa có số liệu cân bằng hoặc cơ chế thi triển chính thức.
+
 ## SKILL đã duyệt
 
 1. **Dash:** Lướt nhanh, kèm Phantom Step (né sát thương trong khoảng ngắn sau khi lướt).
