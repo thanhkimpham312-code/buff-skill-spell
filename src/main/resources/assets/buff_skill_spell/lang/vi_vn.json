@@ -25,7 +25,7 @@
   "skill.buff_skill_spell.parry": "Parry: căn đúng lúc đòn tới!",
   "skill.buff_skill_spell.backstep": "Lùi nhanh!",
   "skill.buff_skill_spell.roll": "Lăn né!",
-  "skill.buff_skill_spell.parry_success": "ĐỠ THÀNH CÔNG! Phản công ngay!",
+  "skill.buff_skill_spell.parry_success": "PARRY CHUẨN! Tự động phản công!",
   "skill.buff_skill_spell.perfect_timing": "Perfect Timing!",
   "skill.buff_skill_spell.cooldown": "Hồi chiêu: %s giây"
 }

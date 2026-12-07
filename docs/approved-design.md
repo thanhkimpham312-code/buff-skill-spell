@@ -28,7 +28,7 @@ Cập nhật: 2026-12-07. **Đây là tài liệu chốt ý tưởng, chưa ph�
 ## SKILL đã duyệt
 
 1. **Dash:** Lướt nhanh, kèm Phantom Step (né sát thương trong khoảng ngắn sau khi lướt).
-2. **Parry:** Căn chuẩn thời điểm để đỡ đòn, rồi phản công trong một khoảng thời gian ngắn; Perfect Timing tăng sát thương đòn phản công đúng nhịp.
+2. **Parry:** Chỉ căn timing **một lần** để đỡ đòn. Nếu đỡ thành công, nhân vật **tự phản công** (không bấm theo nhịp lần nữa); Perfect Timing tăng sức mạnh đòn đánh trả tự động.
 3. **Backstep:** Lùi nhanh để giữ khoảng cách.
 4. **Roll:** Lăn/lướt né tránh để tránh sát thương.
 5. **Block:** Giữ phím để đỡ đòn liên tục; không phải Parry và không được tự phản công.
@@ -36,7 +36,7 @@ Cập nhật: 2026-12-07. **Đây là tài liệu chốt ý tưởng, chưa ph�
 **Đã loại bỏ khỏi danh sách Skill:** Riposte, Guard Break, Feint, Deflect, Taunt.
 
 ## Đặc tính có sẵn của SKILL — không thuộc Buff
-- **Perfect Timing:** parry thành công làm mạnh đòn đánh tiếp theo.
+- **Perfect Timing:** tăng sát thương của **đòn phản công tự động** sau khi Parry thành công; không cần tự bấm đòn đánh tiếp theo.
 - **Phantom Step:** sau khi dash, có khả năng né sát thương trong thời gian rất ngắn.
 
 ## Đề xuất bị loại bỏ

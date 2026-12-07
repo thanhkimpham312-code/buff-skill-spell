@@ -25,7 +25,7 @@
   "skill.buff_skill_spell.parry": "Parry: time the incoming hit!",
   "skill.buff_skill_spell.backstep": "Backstep!",
   "skill.buff_skill_spell.roll": "Dodge Roll!",
-  "skill.buff_skill_spell.parry_success": "PARRY! Counterattack now!",
+  "skill.buff_skill_spell.parry_success": "PERFECT PARRY! Auto-counter!",
   "skill.buff_skill_spell.perfect_timing": "Perfect Timing!",
   "skill.buff_skill_spell.cooldown": "Skill cooldown: %s s"
 }

@@ -10,6 +10,9 @@ import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -26,8 +29,8 @@ public final class SkillManager {
     // Dash, Parry, Backstep, Roll. Block has no cooldown (held defense).
     private static final int[] COOLDOWNS = {50, 32, 25, 36};
     private static final int PARRY_ACTIVE_TICKS = 6;
-    private static final int COUNTER_START_DELAY = 3;
-    private static final int COUNTER_END_DELAY = 18;
+    private static final int AUTO_COUNTER_DELAY = 3;
+    private static final double AUTO_COUNTER_RANGE_SQ = 16.0;
     private static final int GUARD_PACKET_TIMEOUT = 12;
 
     private static final class CombatState {
@@ -35,8 +38,9 @@ public final class SkillManager {
         long parryExpires = -1;
         long dodgeExpires = -1;
         long guardExpires = -1;
-        long counterStarts = -1;
-        long counterExpires = -1;
+        LivingEntity automaticCounterTarget;
+        long automaticCounterAt = -1;
+        boolean executingCounter;
     }
 
     private static CombatState state(ServerPlayer player) {
@@ -59,7 +63,7 @@ public final class SkillManager {
             return;
         }
 
-        // Client sends release and a heartbeat every few ticks while G is held.
+        // Client sends release and a heartbeat every few ticks while 5 is held.
         if (action == SkillAction.BLOCK) {
             state.guardExpires = pressed ? now + GUARD_PACKET_TIMEOUT : -1;
             return;
@@ -87,9 +91,9 @@ public final class SkillManager {
             }
             case PARRY -> {
                 state.parryExpires = now + PARRY_ACTIVE_TICKS;
-                // A miss clears previous counter windows; no free counterattack.
-                state.counterStarts = -1;
-                state.counterExpires = -1;
+                // A fresh attempt clears any previous pending retaliation.
+                state.automaticCounterTarget = null;
+                state.automaticCounterAt = -1;
             }
             case BACKSTEP -> impulse(player, 0.83, true);
             case ROLL -> {
@@ -132,8 +136,16 @@ public final class SkillManager {
 
         if (now <= state.parryExpires && facesSource(player, source)) {
             state.parryExpires = -1;
-            state.counterStarts = now + COUNTER_START_DELAY;
-            state.counterExpires = now + COUNTER_END_DELAY;
+            // Blocking the hit requires ONE correctly timed key press.
+            // Only direct melee attackers within range are eligible for the auto-counter.
+            Entity attacker = source.getEntity();
+            if (attacker instanceof LivingEntity living && attacker != player
+                    && attacker == source.getDirectEntity()
+                    && attacker.level() == player.level()
+                    && attacker.distanceToSqr(player) <= AUTO_COUNTER_RANGE_SQ) {
+                state.automaticCounterTarget = living;
+                state.automaticCounterAt = now + AUTO_COUNTER_DELAY;
+            }
             player.displayClientMessage(Component.translatable("skill.buff_skill_spell.parry_success"), true);
             if (player.level() instanceof ServerLevel level) {
                 level.sendParticles(ParticleTypes.CRIT, player.getX(), player.getY() + 1.1,
@@ -151,18 +163,39 @@ public final class SkillManager {
                 && facesSource(victim, source) ? 0.4f : 1.0f;
     }
 
-    /** Perfect Timing: next melee hit during the short counter window. */
+    /**
+     * Automatic parry retaliation is executed by the server shortly after the
+     * successful defense. No second input, click or follow-up timing is required.
+     */
+    public static void tick(ServerPlayer player) {
+        CombatState state = STATES.get(player.getUUID());
+        if (state == null || state.automaticCounterTarget == null
+                || player.tickCount < state.automaticCounterAt) return;
+
+        LivingEntity target = state.automaticCounterTarget;
+        state.automaticCounterTarget = null; // Consume before attacking, never double-trigger.
+        state.automaticCounterAt = -1;
+
+        if (!player.isAlive() || player.isSpectator() || !target.isAlive()
+                || player.level() != target.level()
+                || player.distanceToSqr(target) > AUTO_COUNTER_RANGE_SQ) return;
+
+        // A genuine vanilla player attack uses held weapon damage, enchantments,
+        // armor and existing Buffs. This flag boosts ONLY this automatic strike.
+        state.executingCounter = true;
+        try {
+            player.swing(InteractionHand.MAIN_HAND, true);
+            player.attack(target);
+        } finally {
+            state.executingCounter = false;
+        }
+        player.displayClientMessage(Component.translatable("skill.buff_skill_spell.perfect_timing"), true);
+    }
+
+    /** Perfect Timing is applied only to the server-triggered counterattack. */
     public static float counterMultiplier(ServerPlayer attacker) {
         CombatState state = STATES.get(attacker.getUUID());
-        if (state == null) return 1.0f;
-        long now = attacker.tickCount;
-        if (now >= state.counterStarts && now <= state.counterExpires) {
-            state.counterStarts = -1;
-            state.counterExpires = -1;
-            attacker.displayClientMessage(Component.translatable("skill.buff_skill_spell.perfect_timing"), true);
-            return 1.5f;
-        }
-        return 1.0f;
+        return state != null && state.executingCounter ? 1.5f : 1.0f;
     }
 
     private static boolean facesSource(ServerPlayer defender, DamageSource source) {

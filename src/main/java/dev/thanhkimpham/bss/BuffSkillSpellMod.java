@@ -47,6 +47,7 @@ public final class BuffSkillSpellMod implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 BuffEffects.applyAttributes(player);
+                SkillManager.tick(player);
                 // 5 seconds at 20 TPS. At level five, 1 HP per pulse.
                 if (player.tickCount % 100 == 0 && player.isAlive()) {
                     int regen = BuffManager.level(player, BuffType.REGENERATION);
