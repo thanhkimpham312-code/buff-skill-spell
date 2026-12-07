@@ -1,0 +1,52 @@
+name: Build Fabric JAR
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Java 21 / Minecraft 1.21.11
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+
+      - name: Build Fabric mod
+        run: gradle --no-daemon --stacktrace build
+
+      - name: Verify and stage distributable JAR
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(sed -n 's/^version=//p' gradle.properties)"
+          JAR="build/libs/buff-skill-spell-${VERSION}.jar"
+          test -s "$JAR"
+          unzip -Z1 "$JAR" | grep -Fx 'fabric.mod.json'
+          unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/BuffSkillSpellMod.class'
+          unzip -p "$JAR" fabric.mod.json | grep -F "\"version\": \"${VERSION}\""
+          mkdir -p build/distributable
+          cp "$JAR" build/distributable/
+
+      - name: Upload mod JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: buff-skill-spell-0.1.0
+          path: build/distributable/*.jar
+          if-no-files-found: error
+          retention-days: 30

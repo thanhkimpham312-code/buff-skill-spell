@@ -1,0 +1,43 @@
+# Buff, Skill and Spell — thiết kế đã duyệt
+
+Cập nhật: 2026-12-07. **Đây là tài liệu chốt ý tưởng, chưa phải danh sách tính năng đã lập trình.**
+
+## BUFF — 13 loại đã duyệt
+
+### 4 loại người chơi yêu cầu ban đầu
+1. **Máu tối đa (Max Health):** tăng giới hạn máu.
+2. **Hồi máu theo thời gian (Regeneration):** tự phục hồi máu theo thời gian.
+3. **Hiệu quả hồi máu (Healing Efficiency):** tăng lượng máu hồi từ các nguồn hồi máu.
+4. **Phá giáp (Armor Break):** tăng khả năng xuyên/phá hiệu quả giáp của đối phương. Chưa quyết định công thức.
+
+### 9 Buff từ danh sách đề xuất được chấp thuận
+5. **Iron Body:** giảm sát thương nhận vào.
+6. **Strength:** tăng sát thương cận chiến.
+7. **Attack Speed:** tăng tốc độ đánh.
+8. **Agility:** tăng tốc độ di chuyển.
+9. **Poise:** giảm lực hất văng phải chịu.
+10. **Featherfall:** giảm sát thương khi rơi.
+11. **Precision:** tăng sát thương đòn chí mạng.
+12. **Lifesteal:** hồi máu dựa trên sát thương gây ra.
+13. **Resistance:** giảm thời gian chịu hiệu ứng bất lợi.
+
+## SPELL bị động — không thuộc Buff
+- **Berserker:** tấn công liên tục tích lũy sức mạnh, ngắt chuỗi quá lâu làm mất cộng dồn.
+- **Undying Will:** có cơ hội sống sót với 1 HP khi chịu sát thương chí tử; hồi chiêu rất dài.
+
+## Đặc tính có sẵn của SKILL — không thuộc Buff
+- **Perfect Timing:** parry thành công làm mạnh đòn đánh tiếp theo.
+- **Phantom Step:** sau khi dash, có khả năng né sát thương trong thời gian rất ngắn.
+
+## Đề xuất bị loại bỏ
+- **Recovery** (giảm hồi chiêu Skill).
+- **Last Stand** (càng ít máu, sát thương càng cao).
+- **Arcane Power** (tăng sức mạnh Spell).
+
+## Chưa được quyết định, tuyệt đối không tự thêm
+- Cấp tối đa, trị số mỗi cấp, cách cân bằng các Buff.
+- Cách nhận điểm Buff, điều kiện mở khóa, nhánh cây và giao diện.
+- Thao tác/điều kiện kích hoạt và trị số cụ thể của Skill, Spell, Sacrifle.
+- Cơ chế Aura và phần thưởng.
+
+**Lưu ý:** không tự chuyển đặc tính Skill hoặc Spell bị động trở lại hệ Buff.

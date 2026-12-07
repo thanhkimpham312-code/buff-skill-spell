@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "buff_skill_spell",
+  "version": "${version}",
+  "name": "Buff, Skill and Spell",
+  "description": "Dark fantasy Buff, Skill, Spell and Sacrifle mod. Technical foundation only; gameplay features are pending.",
+  "authors": ["thanhkimpham312-code"],
+  "contact": {
+    "sources": "https://github.com/thanhkimpham312-code/buff-skill-spell"
+  },
+  "license": "All-Rights-Reserved",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.thanhkimpham.bss.BuffSkillSpellMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
