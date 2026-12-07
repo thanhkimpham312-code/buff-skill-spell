@@ -1,0 +1,52 @@
+name: Minecraft Dedicated Server Smoke Test
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  minecraft-server:
+    name: Start Minecraft 1.21.11 with mod and Mirror Realm datapack
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Checkout mod
+        uses: actions/checkout@v4
+      - name: Set up JDK 25 for Loom
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.2'
+      - name: Start server and verify successful initialization
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p run
+          printf 'eula=true\n' > run/eula.txt
+          printf 'online-mode=false\nmax-tick-time=-1\n' > run/server.properties
+          set +e
+          timeout --signal=TERM 180s gradle --no-daemon runServer --args='nogui' > minecraft-smoke.log 2>&1
+          status=$?
+          set -e
+          tail -n 120 minecraft-smoke.log
+          if grep -Eq 'Done \(.*\)! For help' minecraft-smoke.log; then
+            echo 'Minecraft server started successfully with this mod.'
+          else
+            echo "No successful server-start marker (exit $status)."
+            exit 1
+          fi
+      - name: Upload server smoke log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: minecraft-server-smoke-log
+          path: |
+            minecraft-smoke.log
+            run/logs/latest.log
+          if-no-files-found: warn
+          retention-days: 7
