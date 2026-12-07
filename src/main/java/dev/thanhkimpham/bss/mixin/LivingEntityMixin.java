@@ -51,7 +51,7 @@ public abstract class LivingEntityMixin {
         return amount;
     }
 
-    @Inject(method = "applyArmorToDamage", at = @At("RETURN"), cancellable = true)
+    @Inject(method = "getDamageAfterArmorAbsorb", at = @At("RETURN"), cancellable = true)
     private void bss$armorBreak(DamageSource source, float amount, CallbackInfoReturnable<Float> cir) {
         if (source.getEntity() instanceof ServerPlayer attacker && source.is(DamageTypes.PLAYER_ATTACK)) {
             int level = BuffManager.level(attacker, BuffType.ARMOR_BREAK);
