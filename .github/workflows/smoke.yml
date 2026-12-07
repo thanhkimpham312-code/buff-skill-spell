@@ -33,7 +33,7 @@ jobs:
           server_pid=$!
           ready=false
           for attempt in $(seq 1 145); do
-            if grep -Eq 'Done \\(.*\\)! For help' minecraft-smoke.log; then
+            if grep -Fq 'Done (' minecraft-smoke.log && grep -Fq 'For help' minecraft-smoke.log; then
               ready=true
               break
             fi
