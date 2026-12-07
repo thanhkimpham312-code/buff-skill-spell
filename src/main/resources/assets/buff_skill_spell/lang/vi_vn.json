@@ -120,5 +120,6 @@
   "key.buff_skill_spell.spell_slot_3": "Thi triển Spell ô 3 (8)",
   "gui.buff_skill_spell.hotkey_hint": "6 / 7 / 8 : Spell   |   9 : Sacrifile",
   "spell.buff_skill_spell.empty_slot": "Ô Spell chưa trang bị. Bấm V để chọn.",
-  "spell.buff_skill_spell.passive_slot": "Spell bị động luôn hoạt động khi trang bị, không cần bấm."
+  "spell.buff_skill_spell.passive_slot": "Spell bị động luôn hoạt động khi trang bị, không cần bấm.",
+  "sacrifle.buff_skill_spell.mirror_missing": "Không thể tìm thấy dimension Mirror World. Hãy khởi động lại thế giới hoặc máy chủ."
 }

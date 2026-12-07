@@ -120,5 +120,6 @@
   "key.buff_skill_spell.spell_slot_3": "Cast Spell in Slot 3 (8)",
   "gui.buff_skill_spell.hotkey_hint": "6 / 7 / 8 : Spell   |   9 : Sacrifile",
   "spell.buff_skill_spell.empty_slot": "This Spell slot is empty. Press V.",
-  "spell.buff_skill_spell.passive_slot": "Passive spell works automatically while equipped."
+  "spell.buff_skill_spell.passive_slot": "Passive spell works automatically while equipped.",
+  "sacrifle.buff_skill_spell.mirror_missing": "Mirror World dimension could not be loaded. Restart the world/server."
 }

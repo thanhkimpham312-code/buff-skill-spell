@@ -29,17 +29,26 @@ jobs:
           mkdir -p run
           printf 'eula=true\n' > run/eula.txt
           printf 'online-mode=false\nmax-tick-time=-1\n' > run/server.properties
-          set +e
-          timeout --signal=TERM 180s gradle --no-daemon runServer --args='nogui' > minecraft-smoke.log 2>&1
-          status=$?
-          set -e
+          timeout --signal=TERM 160s gradle --no-daemon runServer --args='nogui' > minecraft-smoke.log 2>&1 &
+          server_pid=$!
+          ready=false
+          for attempt in $(seq 1 145); do
+            if grep -Eq 'Done \\(.*\\)! For help' minecraft-smoke.log; then
+              ready=true
+              break
+            fi
+            if ! kill -0 "$server_pid" 2>/dev/null; then break; fi
+            sleep 1
+          done
           tail -n 120 minecraft-smoke.log
-          if grep -Eq 'Done \(.*\)! For help' minecraft-smoke.log; then
-            echo 'Minecraft server started successfully with this mod.'
-          else
-            echo "No successful server-start marker (exit $status)."
+          kill -TERM "$server_pid" 2>/dev/null || true
+          pkill -TERM -P "$server_pid" 2>/dev/null || true
+          wait "$server_pid" || true
+          if [[ "$ready" != "true" ]]; then
+            echo 'Minecraft did not reach successful startup.'
             exit 1
           fi
+          echo 'Minecraft server started successfully with this mod.'
       - name: Upload server smoke log
         if: always()
         uses: actions/upload-artifact@v4
