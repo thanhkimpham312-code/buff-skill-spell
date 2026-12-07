@@ -20,11 +20,11 @@ public final class BuffSkillSpellClient implements ClientModInitializer {
             new KeyMapping("key.buff_skill_spell.open_buff", InputConstants.Type.KEYSYM,
                     InputConstants.KEY_B, CATEGORY));
 
-    private static final KeyMapping DASH = key("dash", InputConstants.KEY_V);
-    private static final KeyMapping PARRY = key("parry", InputConstants.KEY_R);
-    private static final KeyMapping BACKSTEP = key("backstep", InputConstants.KEY_Z);
-    private static final KeyMapping ROLL = key("roll", InputConstants.KEY_X);
-    private static final KeyMapping BLOCK = key("block", InputConstants.KEY_G);
+    private static final KeyMapping DASH = key("dash", InputConstants.KEY_1);
+    private static final KeyMapping PARRY = key("parry", InputConstants.KEY_2);
+    private static final KeyMapping BACKSTEP = key("backstep", InputConstants.KEY_3);
+    private static final KeyMapping ROLL = key("roll", InputConstants.KEY_4);
+    private static final KeyMapping BLOCK = key("block", InputConstants.KEY_5);
     private boolean sentBlockHold = false;
     private int blockHeartbeat = 0;
 
