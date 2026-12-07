@@ -65,8 +65,8 @@ public final class TimeStopManager {
 
  public static void request(ServerPlayer p){
   if(!owns(p)){tell(p,"sacrifle.buff_skill_spell.not_owned");return;}
-  if(!p.isAlive()||p.isSpectator()||casting(p)||frozen(p.serverLevel(),p))return;
-  ServerLevel level=p.serverLevel();
+  if(!p.isAlive()||p.isSpectator()||casting(p)||frozen((ServerLevel)p.level(),p))return;
+  ServerLevel level=(ServerLevel)p.level();
   if(STOPS.containsKey(level.dimension())){
    tell(p,"sacrifle.buff_skill_spell.already_stopped");return;
   }
@@ -113,7 +113,7 @@ public final class TimeStopManager {
    ServerPlayer p=server.getPlayerList().getPlayer(entry.getKey());
    Cast cast=entry.getValue();
    if(p==null||!p.isAlive()||p.level().dimension()!=cast.world)return true;
-   ServerLevel world=p.serverLevel();
+   ServerLevel world=(ServerLevel)p.level();
    if(world.getGameTime()<cast.finish){
     // Server-enforced channeling position. No dashes or movement allowed.
     p.teleportTo(world,cast.position.x,cast.position.y,cast.position.z,
@@ -169,7 +169,7 @@ public final class TimeStopManager {
   p.displayClientMessage(Component.translatable(key),true);
  }
  private static void broadcast(ServerPlayer caster,String key){
-  for(ServerPlayer other:caster.getServer().getPlayerList().getPlayers()){
+  for(ServerPlayer other:((ServerLevel)caster.level()).getServer().getPlayerList().getPlayers()){
    if(other.level()==caster.level()&&other.distanceToSqr(caster)<=48*48)
     other.displayClientMessage(Component.translatable(key, caster.getName()),true);
   }

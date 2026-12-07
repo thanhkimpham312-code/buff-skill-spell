@@ -73,7 +73,7 @@ public final class BuffSkillSpellMod implements ModInitializer {
             TimeStopManager.tick(server);
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 TimeStopManager.applyPenalty(player);
-                if (TimeStopManager.frozen(player.serverLevel(),player)) continue;
+                if (TimeStopManager.frozen((net.minecraft.server.level.ServerLevel)player.level(),player)) continue;
                 BuffEffects.applyAttributes(player);
                 SkillManager.tick(player);
                 SpellEngine.tick(player);
