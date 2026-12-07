@@ -7,16 +7,16 @@ permissions:
   contents: read
 jobs:
   build:
-    name: Java 21 / Minecraft 1.21.11
+    name: Build JDK 25 / Java 21 target / Minecraft 1.21.11
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
-      - name: Set up Java 21
+      - name: Set up JDK 25 (Loom build runtime)
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
