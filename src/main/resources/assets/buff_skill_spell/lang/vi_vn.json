@@ -75,5 +75,17 @@
   "spell.buff_skill_spell.jump_hint": "Nhấn Space lần nữa khi đang trên không để Double Jump!",
   "spell.buff_skill_spell.undying_proc": "Ý CHÍ BẤT DIỆT! Sống sót với 1 HP!",
   "key.buff_skill_spell.next_spell": "Chuyển Spell (M)",
-  "key.buff_skill_spell.cast_spell": "Thi triển Spell (C)"
+  "key.buff_skill_spell.cast_spell": "Thi triển Spell (C)",
+  "item.buff_skill_spell.time_stop_sigil": "Ấn chú Dừng thời gian",
+  "key.buff_skill_spell.time_stop": "Niệm Time Stop (K)",
+  "sacrifle.buff_skill_spell.not_owned": "Bạn chưa sở hữu Time Stop.",
+  "sacrifle.buff_skill_spell.already_known": "Bạn đã sở hữu Time Stop.",
+  "sacrifle.buff_skill_spell.learned": "ĐÃ HỌC TIME STOP! Máu tối đa giảm 4 tim.",
+  "sacrifle.buff_skill_spell.cooldown": "Time Stop còn hồi chiêu %s phút.",
+  "sacrifle.buff_skill_spell.already_stopped": "Thời gian đang bị dừng trong thế giới này!",
+  "sacrifle.buff_skill_spell.full_mana": "Cần đầy mana để thi triển Time Stop.",
+  "sacrifle.buff_skill_spell.warning": "%s đang niệm chú DỪNG THỜI GIAN!",
+  "sacrifle.buff_skill_spell.activated": "%s ĐÃ DỪNG THỜI GIAN!",
+  "sacrifle.buff_skill_spell.finished": "Thời gian đã trở lại. Bạn bị suy yếu.",
+  "sacrifle.buff_skill_spell.cancelled": "Niệm Time Stop bị gián đoạn."
 }

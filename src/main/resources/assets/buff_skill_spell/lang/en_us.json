@@ -75,5 +75,17 @@
   "spell.buff_skill_spell.jump_hint": "Press Space again in mid-air to Double Jump!",
   "spell.buff_skill_spell.undying_proc": "UNDYING WILL! Survived at 1 HP!",
   "key.buff_skill_spell.next_spell": "Next Spell (M)",
-  "key.buff_skill_spell.cast_spell": "Cast Spell (C)"
+  "key.buff_skill_spell.cast_spell": "Cast Spell (C)",
+  "item.buff_skill_spell.time_stop_sigil": "Time Stop Sigil",
+  "key.buff_skill_spell.time_stop": "Cast Time Stop (K)",
+  "sacrifle.buff_skill_spell.not_owned": "You have not unlocked Time Stop.",
+  "sacrifle.buff_skill_spell.already_known": "Time Stop is already unlocked.",
+  "sacrifle.buff_skill_spell.learned": "TIME STOP UNLOCKED! Maximum health -4 hearts.",
+  "sacrifle.buff_skill_spell.cooldown": "Time Stop cooldown: %s minutes remaining.",
+  "sacrifle.buff_skill_spell.already_stopped": "Time is already stopped in this dimension!",
+  "sacrifle.buff_skill_spell.full_mana": "Full mana is required to cast Time Stop.",
+  "sacrifle.buff_skill_spell.warning": "%s is channeling TIME STOP!",
+  "sacrifle.buff_skill_spell.activated": "%s STOPPED TIME!",
+  "sacrifle.buff_skill_spell.finished": "Time resumes. You feel weakened.",
+  "sacrifle.buff_skill_spell.cancelled": "Time Stop casting was interrupted."
 }

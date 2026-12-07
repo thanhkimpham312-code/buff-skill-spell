@@ -44,6 +44,12 @@ Cập nhật: 2026-12-07. **Đây là tài liệu chốt ý tưởng, chưa ph�
 - **Perfect Timing:** tăng sát thương của **đòn phản công tự động** sau khi Parry thành công; không cần tự bấm đòn đánh tiếp theo.
 - **Phantom Step:** sau khi dash, có khả năng né sát thương trong thời gian rất ngắn.
 
+## SACRIFLE
+
+**Đã duyệt hiệu ứng:** **Time Stop**, dừng thời gian 10 giây. Trong v0.5.0 đã có bản đầu tiên dừng tick thực thể và phóng thể cùng chiều không gian; chưa dừng redstone và toàn bộ block tick. Giá phải trả tham khảo trong [sacrifle-design.md](sacrifle-design.md).
+
+6 Sacrifle khác chỉ là **đề xuất, chưa được duyệt**, không được đưa vào game trước khi người chơi chọn.
+
 ## Đề xuất bị loại bỏ
 - **Recovery** (giảm hồi chiêu Skill).
 - **Last Stand** (càng ít máu, sát thương càng cao).

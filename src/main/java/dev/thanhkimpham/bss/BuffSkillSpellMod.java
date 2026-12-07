@@ -12,6 +12,7 @@ import dev.thanhkimpham.bss.buff.*;
 import dev.thanhkimpham.bss.network.*;
 import dev.thanhkimpham.bss.skill.SkillManager;
 import dev.thanhkimpham.bss.spell.*;
+import dev.thanhkimpham.bss.sacrifle.*;
 
 public final class BuffSkillSpellMod implements ModInitializer {
     public static final String MOD_ID = "buff_skill_spell";
@@ -24,12 +25,18 @@ public final class BuffSkillSpellMod implements ModInitializer {
         SpellData.MANA.toString();
         SpellData.UNDYING_LAST.toString();
         SpellBooks.register();
+        SacrifleData.OWNED.toString();
+        SacrifleData.LAST_CAST.toString();
+        TimeStopSigil.register();
 
         PayloadTypeRegistry.playC2S().register(UpgradeBuffC2SPayload.ID, UpgradeBuffC2SPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(BuffStateS2CPayload.ID, BuffStateS2CPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(SkillActionC2SPayload.ID, SkillActionC2SPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(SpellActionC2SPayload.ID, SpellActionC2SPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(SpellStateS2CPayload.ID, SpellStateS2CPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(TimeStopC2SPayload.ID, TimeStopC2SPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(TimeStopC2SPayload.ID,
+            (payload,context)->TimeStopManager.request(context.player()));
 
         ServerPlayNetworking.registerGlobalReceiver(SpellActionC2SPayload.ID, (payload, context) ->
                 SpellEngine.handle(context.player(), payload.action()));
@@ -49,6 +56,7 @@ public final class BuffSkillSpellMod implements ModInitializer {
             SkillManager.clear(handler.player);
             SpellEngine.clear(handler.player);
             ManaManager.clear(handler.player);
+            TimeStopManager.onDisconnect(handler.player);
         });
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
@@ -56,12 +64,16 @@ public final class BuffSkillSpellMod implements ModInitializer {
             SpellEngine.clear(handler.player);
             ManaManager.clear(handler.player);
             BuffEffects.applyAttributes(handler.player);
+            TimeStopManager.applyPenalty(handler.player);
             BuffManager.sync(handler.player);
             ManaManager.sync(handler.player);
         });
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
+            TimeStopManager.tick(server);
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                TimeStopManager.applyPenalty(player);
+                if (TimeStopManager.frozen(player.serverLevel(),player)) continue;
                 BuffEffects.applyAttributes(player);
                 SkillManager.tick(player);
                 SpellEngine.tick(player);
@@ -77,7 +89,9 @@ public final class BuffSkillSpellMod implements ModInitializer {
         });
 
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
-                SkillManager.allowDamage(entity, source) && SpellEngine.allowDamage(entity, source, amount));
+                TimeStopManager.allowDamage(entity, source)
+                    && SkillManager.allowDamage(entity, source)
+                    && SpellEngine.allowDamage(entity, source, amount));
 
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamageTaken, damageTaken, blocked) -> {
             if (blocked || damageTaken <= 0) return;

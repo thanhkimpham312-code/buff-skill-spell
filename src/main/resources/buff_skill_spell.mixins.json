@@ -2,7 +2,11 @@
   "required": true,
   "package": "dev.thanhkimpham.bss.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["LivingEntityMixin"],
-  "injectors": {"defaultRequire": 1}
+  "mixins": [
+    "LivingEntityMixin",
+    "ServerLevelMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }
-

@@ -1,6 +1,6 @@
 # Buff, Skill and Spell
 
-**Minecraft Java 1.21.11 • Fabric • Java 21**. Bản **0.4.0**.
+**Minecraft Java 1.21.11 • Fabric • Java 21**. Bản **0.5.0**.
 
 ## Đã triển khai
 - 13 Buff có cấp 0–5, nâng bằng **điểm XP**, tăng giá theo cấp.
@@ -20,11 +20,18 @@
 - Mỗi sách ma pháp được loot ngẫu nhiên tại rương chiến lợi phẩm của công trình có loot table dạng `chests/*`, tỉ lệ 20% mỗi rương.
 - Thông số và giới hạn hiệu ứng xem [docs/spell-design.md](docs/spell-design.md). False Reality và Impossible Rain hiện có hiệu ứng hình ảnh giới hạn, chưa phải mô phỏng hoàn chỉnh.
 
+## Sacrifle
+- **Time Stop (Sacrifle đầu tiên):** dừng tick sinh vật và phóng thể ở cùng chiều không gian trong **10 giây**; nhân vật thi triển vẫn hoạt động. Khóa vị trí người chơi khác. Chưa dừng toàn bộ redstone/block ticks.
+- **Giá phải trả:** khi sở hữu mất **4 tim máu tối đa**, bất động 8 giây khi niệm, tiêu toàn bộ mana, hồi chiêu 30 phút, nhận Weakness 20 giây sau khi dừng thời gian kết thúc. Đèn hạt sáng và cảnh báo trong 48 block.
+- Phím **K** để niệm Time Stop (đổi được trong Controls).
+- Để thử, dùng `/give @s buff_skill_spell:time_stop_sigil` rồi chuột phải vào vật phẩm để sở hữu. **Chưa thiết kế cách tìm Sacrifle trong Survival**, nên chưa tự thêm vật phẩm vào loot.
+- Xem [docs/sacrifle-design.md](docs/sacrifle-design.md) để phân biệt chiêu đã làm và 6 đề xuất chưa duyệt.
+
 ## Chưa triển khai
-- Sacrifle, Aura. Xem [docs/approved-design.md](docs/approved-design.md).
+- Các Sacrifle khác ngoài Time Stop và Aura. Xem [docs/approved-design.md](docs/approved-design.md).
 
 ## Build / cài đặt
-Vào [GitHub Actions](https://github.com/thanhkimpham312-code/buff-skill-spell/actions), chọn bản **success**, tải artifact `buff-skill-spell-0.4.0`. Giải nén, chép **buff-skill-spell-0.4.0.jar** vào `.minecraft/mods` và xóa phiên bản cũ. Cần Fabric Loader và Fabric API đúng Minecraft 1.21.11.
+Vào [GitHub Actions](https://github.com/thanhkimpham312-code/buff-skill-spell/actions), chọn bản **success**, tải artifact `buff-skill-spell-0.5.0`. Giải nén, chép **buff-skill-spell-0.5.0.jar** vào `.minecraft/mods` và xóa phiên bản cũ. Cần Fabric Loader và Fabric API đúng Minecraft 1.21.11.
 
 Build thành công không đồng nghĩa đã kiểm thử thực tế trong Minecraft.
 
