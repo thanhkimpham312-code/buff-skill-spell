@@ -15,5 +15,17 @@
   "buff.buff_skill_spell.featherfall": "Featherfall",
   "buff.buff_skill_spell.precision": "Precision",
   "buff.buff_skill_spell.lifesteal": "Lifesteal",
-  "buff.buff_skill_spell.resistance": "Resistance"
+  "buff.buff_skill_spell.resistance": "Resistance",
+  "key.buff_skill_spell.dash": "Dash",
+  "key.buff_skill_spell.parry": "Parry",
+  "key.buff_skill_spell.backstep": "Backstep",
+  "key.buff_skill_spell.roll": "Dodge Roll",
+  "key.buff_skill_spell.block": "Hold Block",
+  "skill.buff_skill_spell.dash": "Dash!",
+  "skill.buff_skill_spell.parry": "Parry: time the incoming hit!",
+  "skill.buff_skill_spell.backstep": "Backstep!",
+  "skill.buff_skill_spell.roll": "Dodge Roll!",
+  "skill.buff_skill_spell.parry_success": "PARRY! Counterattack now!",
+  "skill.buff_skill_spell.perfect_timing": "Perfect Timing!",
+  "skill.buff_skill_spell.cooldown": "Skill cooldown: %s s"
 }

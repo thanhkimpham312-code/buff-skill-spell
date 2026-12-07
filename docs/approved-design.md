@@ -25,6 +25,16 @@ Cập nhật: 2026-12-07. **Đây là tài liệu chốt ý tưởng, chưa ph�
 - **Berserker:** tấn công liên tục tích lũy sức mạnh, ngắt chuỗi quá lâu làm mất cộng dồn.
 - **Undying Will:** có cơ hội sống sót với 1 HP khi chịu sát thương chí tử; hồi chiêu rất dài.
 
+## SKILL đã duyệt
+
+1. **Dash:** Lướt nhanh, kèm Phantom Step (né sát thương trong khoảng ngắn sau khi lướt).
+2. **Parry:** Căn chuẩn thời điểm để đỡ đòn, rồi phản công trong một khoảng thời gian ngắn; Perfect Timing tăng sát thương đòn phản công đúng nhịp.
+3. **Backstep:** Lùi nhanh để giữ khoảng cách.
+4. **Roll:** Lăn/lướt né tránh để tránh sát thương.
+5. **Block:** Giữ phím để đỡ đòn liên tục; không phải Parry và không được tự phản công.
+
+**Đã loại bỏ khỏi danh sách Skill:** Riposte, Guard Break, Feint, Deflect, Taunt.
+
 ## Đặc tính có sẵn của SKILL — không thuộc Buff
 - **Perfect Timing:** parry thành công làm mạnh đòn đánh tiếp theo.
 - **Phantom Step:** sau khi dash, có khả năng né sát thương trong thời gian rất ngắn.
@@ -35,8 +45,7 @@ Cập nhật: 2026-12-07. **Đây là tài liệu chốt ý tưởng, chưa ph�
 - **Arcane Power** (tăng sức mạnh Spell).
 
 ## Chưa được quyết định, tuyệt đối không tự thêm
-- Cấp tối đa, trị số mỗi cấp, cách cân bằng các Buff.
-- Cách nhận điểm Buff, điều kiện mở khóa, nhánh cây và giao diện.
+- Các Buff đã có thông số thực nghiệm, cấp 0–5 và nâng bằng XP ở bản 0.2.0; xem [buff-balance.md](buff-balance.md).
 - Thao tác/điều kiện kích hoạt và trị số cụ thể của Skill, Spell, Sacrifle.
 - Cơ chế Aura và phần thưởng.
 

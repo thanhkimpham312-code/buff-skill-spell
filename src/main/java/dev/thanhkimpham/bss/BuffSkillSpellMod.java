@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageTypes;
 import dev.thanhkimpham.bss.buff.*;
 import dev.thanhkimpham.bss.network.*;
+import dev.thanhkimpham.bss.skill.SkillManager;
 
 public final class BuffSkillSpellMod implements ModInitializer {
     public static final String MOD_ID = "buff_skill_spell";
@@ -21,6 +22,10 @@ public final class BuffSkillSpellMod implements ModInitializer {
 
         PayloadTypeRegistry.playC2S().register(UpgradeBuffC2SPayload.ID, UpgradeBuffC2SPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(BuffStateS2CPayload.ID, BuffStateS2CPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(SkillActionC2SPayload.ID, SkillActionC2SPayload.CODEC);
+
+        ServerPlayNetworking.registerGlobalReceiver(SkillActionC2SPayload.ID, (payload, context) ->
+                SkillManager.handle(context.player(), payload.action(), payload.pressed()));
 
         ServerPlayNetworking.registerGlobalReceiver(UpgradeBuffC2SPayload.ID, (payload, context) -> {
             // index -1 requests the current state without changing Buffs.
@@ -30,7 +35,11 @@ public final class BuffSkillSpellMod implements ModInitializer {
             BuffManager.sync(context.player());
         });
 
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
+                SkillManager.clear(handler.player));
+
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            SkillManager.clear(handler.player);
             BuffEffects.applyAttributes(handler.player);
             BuffManager.sync(handler.player);
         });
@@ -48,6 +57,8 @@ public final class BuffSkillSpellMod implements ModInitializer {
             }
         });
 
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register(SkillManager::allowDamage);
+
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamageTaken, damageTaken, blocked) -> {
             if (blocked || damageTaken <= 0 || !source.is(DamageTypes.PLAYER_ATTACK)) return;
             if (source.getEntity() instanceof ServerPlayer attacker && attacker != entity) {
@@ -59,4 +70,3 @@ public final class BuffSkillSpellMod implements ModInitializer {
         });
     }
 }
-

@@ -15,5 +15,17 @@
   "buff.buff_skill_spell.featherfall": "Giảm sát thương rơi",
   "buff.buff_skill_spell.precision": "Chí mạng",
   "buff.buff_skill_spell.lifesteal": "Hút máu",
-  "buff.buff_skill_spell.resistance": "Kháng hiệu ứng xấu"
+  "buff.buff_skill_spell.resistance": "Kháng hiệu ứng xấu",
+  "key.buff_skill_spell.dash": "Lướt (Dash)",
+  "key.buff_skill_spell.parry": "Đỡ phản đòn (Parry)",
+  "key.buff_skill_spell.backstep": "Lùi nhanh (Backstep)",
+  "key.buff_skill_spell.roll": "Lăn né (Roll)",
+  "key.buff_skill_spell.block": "Giữ phòng thủ (Block)",
+  "skill.buff_skill_spell.dash": "Lướt!",
+  "skill.buff_skill_spell.parry": "Parry: căn đúng lúc đòn tới!",
+  "skill.buff_skill_spell.backstep": "Lùi nhanh!",
+  "skill.buff_skill_spell.roll": "Lăn né!",
+  "skill.buff_skill_spell.parry_success": "ĐỠ THÀNH CÔNG! Phản công ngay!",
+  "skill.buff_skill_spell.perfect_timing": "Perfect Timing!",
+  "skill.buff_skill_spell.cooldown": "Hồi chiêu: %s giây"
 }

@@ -15,6 +15,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import dev.thanhkimpham.bss.buff.BuffManager;
 import dev.thanhkimpham.bss.buff.BuffType;
+import dev.thanhkimpham.bss.skill.SkillManager;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
@@ -31,6 +32,7 @@ public abstract class LivingEntityMixin {
         if ((Object) this instanceof ServerPlayer player) {
             int ironBody = BuffManager.level(player, BuffType.IRON_BODY);
             amount *= 1f - ironBody * 0.03f;
+            amount *= SkillManager.guardMultiplier(player, source);
             if (source.is(DamageTypes.FALL)) {
                 amount *= 1f - BuffManager.level(player, BuffType.FEATHERFALL) * 0.12f;
             }
@@ -38,6 +40,9 @@ public abstract class LivingEntityMixin {
         if (source.is(DamageTypes.PLAYER_ATTACK) && source.getEntity() instanceof ServerPlayer attacker
                 && attacker.fallDistance > 0f && !attacker.onGround() && !attacker.isSprinting()) {
             amount *= 1f + BuffManager.level(attacker, BuffType.PRECISION) * 0.04f;
+        }
+        if (source.is(DamageTypes.PLAYER_ATTACK) && source.getEntity() instanceof ServerPlayer attacker) {
+            amount *= SkillManager.counterMultiplier(attacker);
         }
         return amount;
     }
@@ -69,4 +74,3 @@ public abstract class LivingEntityMixin {
         return effect;
     }
 }
-
