@@ -17,7 +17,7 @@
 - Có **16 Spell chủ động**, **2 Spell bị động** trong bộ đăng ký (phải học qua sách trước khi dùng).
 - Thanh mana mảnh trên hotbar; mỗi Spell mở khóa làm tăng mana tối đa và tốc độ hồi.
 - **M** chọn Spell, **C** thi triển; Double Jump dùng lần bấm Space thứ hai trên không.
-- Mỗi sách ma pháp được loot ngẫu nhiên tại rương chiến lợi phẩm của công trình vanilla, tỉ lệ 20% mỗi rương.
+- Mỗi sách ma pháp được loot ngẫu nhiên tại rương chiến lợi phẩm của công trình có loot table dạng `chests/*`, tỉ lệ 20% mỗi rương.
 - Thông số và giới hạn hiệu ứng xem [docs/spell-design.md](docs/spell-design.md). False Reality và Impossible Rain hiện có hiệu ứng hình ảnh giới hạn, chưa phải mô phỏng hoàn chỉnh.
 
 ## Chưa triển khai

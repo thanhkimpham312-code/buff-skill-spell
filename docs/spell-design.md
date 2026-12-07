@@ -11,7 +11,7 @@
 ## Cách học và mana
 
 - Không có Spell nào được mở khóa sẵn. Tất cả 18 Spell, kể cả bị động, đều cần **sách ma pháp** tương ứng.
-- Sách ma pháp có 20% cơ hội xuất hiện trong các **rương loot vanilla** có loot table `minecraft:chests/*` (đền, hầm mỏ, thành cổ, làng, pháo đài, v.v.); các structure không có rương loot không thể đảm bảo có sách.
+- Sách ma pháp có 20% cơ hội xuất hiện trong các **rương loot công trình** có đường dẫn loot table `*/chests/*` (bao gồm vanilla và mod khác dùng quy ước chests/) (đền, hầm mỏ, thành cổ, làng, pháo đài, v.v.); các structure không có rương loot không thể đảm bảo có sách.
 - Dùng chuột phải sách để học. Sách đã học không bị tiêu thụ lại. Trạng thái học và mana lưu lại khi chết/đăng nhập.
 - Mana cơ sở: **100**, tăng **12** mỗi Spell đã học, cả bị động. Hồi cơ sở **1.6 mana/giây**, tăng thêm **0.5 mana/giây** mỗi Spell đã học.
 - Thanh mana **dài và mảnh phía trên hotbar**. Nhấn `M` để chuyển Spell đang biết; `C` thi triển. **Double Jump:** sau khi học, bấm **Space lần thứ hai giữa không trung**, tiêu 12 mana.

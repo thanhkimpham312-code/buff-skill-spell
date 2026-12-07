@@ -23,8 +23,7 @@ public final class SpellBooks {
     new SpellBookItem(spell,new Item.Properties().setId(key).stacksTo(1))));
   }
   LootTableEvents.MODIFY.register((key,builder,source,registries)->{
-   if(!source.isBuiltin()||!"minecraft".equals(key.identifier().getNamespace())
-    ||!key.identifier().getPath().startsWith("chests/"))return;
+   if(!source.isBuiltin()||!key.identifier().getPath().startsWith("chests/"))return;
    LootPool.Builder pool=LootPool.lootPool().when(LootItemRandomChanceCondition.randomChance(0.20f));
    for(Item book:BOOKS.values())pool.add(LootItem.lootTableItem(book).setWeight(1));
    builder.withPool(pool);
