@@ -74,7 +74,7 @@ public final class SpellEngine {
 
     public static void handle(ServerPlayer p,int action){
         if(!p.isAlive()||p.isSpectator()||TimeStopManager.casting(p)
-          ||SacrifleEngine.busy(p))return;
+          ||SacrifleEngine.channeling(p))return;
         if(action==0){ManaManager.next(p);return;}
         if(action==2){doubleJump(p);return;}
         if(action==1)cast(p);

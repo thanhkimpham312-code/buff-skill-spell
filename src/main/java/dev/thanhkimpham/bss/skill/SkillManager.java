@@ -61,7 +61,7 @@ public final class SkillManager {
         long now = player.tickCount;
 
         if (!player.isAlive() || player.isSpectator() || TimeStopManager.casting(player)
-                || SacrifleEngine.busy(player)) {
+                || SacrifleEngine.channeling(player)) {
             state.guardExpires = -1;
             return;
         }

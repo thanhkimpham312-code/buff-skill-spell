@@ -53,6 +53,10 @@ public final class SacrifleEngine {
  private static final Map<UUID,Channel> CHANNELS=new HashMap<>();
  private static final Map<UUID,Duel> DUELS=new HashMap<>();
 
+ public static boolean channeling(ServerPlayer p){
+  return CHANNELS.containsKey(p.getUUID());
+ }
+
  public static boolean busy(ServerPlayer p){
   if(CHANNELS.containsKey(p.getUUID()))return true;
   for(Duel duel:DUELS.values())
