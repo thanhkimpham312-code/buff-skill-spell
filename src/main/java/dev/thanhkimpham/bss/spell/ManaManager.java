@@ -60,7 +60,10 @@ public final class ManaManager {
  public static float maximum(ServerPlayer p){
   float base=100f+12f*count(p);
   // The World Splitter pact taxes maximum mana instead of maximum health.
-  return SacrifleManager.equipped(p,SacrifleType.WORLD_SPLITTER)?base*0.75f:base;
+  if(SacrifleManager.equipped(p,SacrifleType.WORLD_SPLITTER))base*=0.75f;
+  if(p.level().getGameTime()<p.getAttachedOrElse(
+      dev.thanhkimpham.bss.sacrifle.SacrifleData.FATE_MANA_LOCK,0L))base*=0.5f;
+  return base;
  }
  public static float mana(ServerPlayer p){
   return Math.max(0f,Math.min(maximum(p),p.getAttachedOrElse(SpellData.MANA,100f)));

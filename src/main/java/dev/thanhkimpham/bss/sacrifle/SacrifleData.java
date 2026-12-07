@@ -27,6 +27,18 @@ public final class SacrifleData {
  public static final AttachmentType<Long> MIRROR_LAST=AttachmentRegistry.create(
   Identifier.fromNamespaceAndPath(BuffSkillSpellMod.MOD_ID,"mirror_world_last"),
   b->b.initializer(()->-24000L).persistent(Codec.LONG).copyOnDeath());
+ public static final AttachmentType<Long> FATE_LAST=AttachmentRegistry.create(
+  Identifier.fromNamespaceAndPath(BuffSkillSpellMod.MOD_ID,"fate_reversal_last"),
+  b->b.initializer(()->-24000L).persistent(Codec.LONG).copyOnDeath());
+ public static final AttachmentType<Long> HOLLOW_LAST=AttachmentRegistry.create(
+  Identifier.fromNamespaceAndPath(BuffSkillSpellMod.MOD_ID,"hollow_crown_last"),
+  b->b.initializer(()->-30000L).persistent(Codec.LONG).copyOnDeath());
+ public static final AttachmentType<Long> FATE_HEAL_LOCK=AttachmentRegistry.create(
+  Identifier.fromNamespaceAndPath(BuffSkillSpellMod.MOD_ID,"fate_no_heal_until"),
+  b->b.initializer(()->0L).persistent(Codec.LONG).copyOnDeath());
+ public static final AttachmentType<Long> FATE_MANA_LOCK=AttachmentRegistry.create(
+  Identifier.fromNamespaceAndPath(BuffSkillSpellMod.MOD_ID,"fate_half_mana_until"),
+  b->b.initializer(()->0L).persistent(Codec.LONG).copyOnDeath());
  public static final AttachmentType<Long> WORLD_HEAL_LOCK=AttachmentRegistry.create(
   Identifier.fromNamespaceAndPath(BuffSkillSpellMod.MOD_ID,"splitter_no_heal_until"),
   b->b.initializer(()->0L).persistent(Codec.LONG).copyOnDeath());

@@ -33,6 +33,10 @@ public final class BuffSkillSpellMod implements ModInitializer {
         SacrifleData.WORLD_LAST.toString();
         SacrifleData.MIRROR_LAST.toString();
         SacrifleData.WORLD_HEAL_LOCK.toString();
+        SacrifleData.FATE_LAST.toString();
+        SacrifleData.HOLLOW_LAST.toString();
+        SacrifleData.FATE_HEAL_LOCK.toString();
+        SacrifleData.FATE_MANA_LOCK.toString();
         TimeStopSigil.register();
         SacrifleSigils.register();
 
@@ -120,6 +124,7 @@ public final class BuffSkillSpellMod implements ModInitializer {
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamageTaken, damageTaken, blocked) -> {
             if (blocked || damageTaken <= 0) return;
             SpellEngine.afterDamage(entity, source, damageTaken);
+            SacrifleEngine.afterDamage(entity, source, damageTaken);
             if (!source.is(DamageTypes.PLAYER_ATTACK)) return;
             if (source.getEntity() instanceof ServerPlayer attacker && attacker != entity) {
                 int level = BuffManager.level(attacker, BuffType.LIFESTEAL);

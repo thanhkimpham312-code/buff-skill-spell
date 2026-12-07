@@ -1,34 +1,25 @@
-# Sacrifile — v0.6.0
+# Sacrifile — v0.7.0 (5 chiêu đã duyệt)
 
-## Đã duyệt: Time Stop (1), World Splitter (2), Mirror World (6)
+**Danh sách cuối cùng gồm đúng 5 Sacrifile**, không có Godslayer, Phantom Execution, Lawbreaker hoặc chiêu thứ sáu:
 
-Chỉ **1 Sacrifile** được trang bị bằng menu **V**, bên cạnh **3 Spell** (kể cả Spell bị động). Sở hữu nhiều ấn chú không cho phép dùng cùng lúc.
+1. **Time Stop (số 1):** Dừng tick thực thể, phóng thể trong 10 giây. Khi trang bị giảm 4 tim máu tối đa; niệm bất động 8 giây; tiêu hết mana; Weakness 20 giây sau dùng; hồi 30 phút.
+2. **World Splitter (số 2):** Chém năng lượng mạnh 30 block. Khi trang bị giảm 25% mana tối đa; niệm 5 giây; tiêu 250 điểm XP và 60% mana; không thể hồi máu trong 30 giây sau dùng; hồi 25 phút.
+3. **Mirror World (số 6):** Đấu trường cô lập sát thương 20 giây trong thế giới hiện tại. Khi trang bị giảm 50% hồi máu; niệm 7 giây; tiêu 70% mana; sau dùng Weakness và Slowness 30 giây; hồi 20 phút.
+4. **Fate Reversal (số 8):** Trong 8 giây, sát thương **thực tế đã nhận** từ một thực thể tấn công sẽ được phản lại tương đương vào kẻ tấn công (không tự miễn sát thương). Niệm bất động 6 giây, tiêu **5 cấp XP** và 75% mana; **không thể hồi máu và chỉ còn 50% mana tối đa trong 90 giây** kể từ lúc kích hoạt; hồi 20 phút.
+5. **Hollow Crown (số 9):** Trong 15 giây, vòng kiếm ma thuật tấn công tự động tối đa 2 kẻ địch trong 8 block mỗi 0,6 giây, gây 3,5 sát thương ma thuật/mục tiêu/lần, kèm hiệu ứng hạt. Niệm 10 giây, tiêu 80% mana; **hy sinh một vũ khí kiếm/rìu đang cầm tay chính ngay lúc hiệu ứng bắt đầu**; hồi 25 phút.
 
-### Cái giá phải trả đa dạng
+## Quy tắc trang bị và sở hữu
 
-| Sacrifile | Cơ chế thử nghiệm | Giá thường trực khi trang bị | Giá khi thi triển |
-| --- | --- | --- | --- |
-| **Time Stop** | Dừng tick thực thể và phóng thể **10 giây** (không dừng redstone) | **−4 tim máu tối đa** | Niệm bất động 8 giây, yêu cầu đầy mana rồi tiêu hết; sau dùng Weakness II 20 giây; **30 phút** hồi chiêu |
-| **World Splitter** | Chém đòn năng lượng phạm vi 30 block, tối đa ~26 sát thương trước giáp | **−25% mana tối đa** | Niệm 5 giây, tiêu 250 điểm XP + 60% mana; **không hồi máu 30 giây** sau dùng; hồi **25 phút** |
-| **Mirror World** | 20 giây đấu trường giới hạn 8 block, chỉ hai đấu sĩ gây sát thương cho nhau | **Giảm 50% hiệu quả hồi máu** | Niệm 7 giây, tiêu 70% mana; Weakness II và Slowness II 30 giây sau khi kết thúc; hồi **20 phút** |
+- Người chơi có thể học nhiều Sacrifile từ ấn chú nhưng **chỉ trang bị 1** qua menu **V**, dùng **K** để kích hoạt.
+- Ấn chú Sacrifile chỉ được cấp bằng `/give` để thử nghiệm; chưa có cơ chế tìm trong Survival vì chưa được chốt.
+- Thời gian niệm bất động, hiển thị hạt sáng và cảnh báo.
+- Tất cả khoản mana, XP, trạng thái học và hồi chiêu đều được xử lý phía server; thời gian cooldown được lưu xuyên chết/đăng nhập.
 
-Thời gian niệm có hiệu ứng hạt và cảnh báo, người niệm bị cố định tại chỗ. Tất cả được xử lý ở phía máy chủ. Hồi chiêu và lựa chọn được lưu trên người chơi qua lần chết.
+## Giới hạn kỹ thuật
 
-### Giới hạn v0.6.0
+- Hollow Crown **chưa có mô hình 3D của thanh kiếm**, chỉ có hình kiếm gợi bằng hạt và sát thương tự động. Vũ khí bị tiêu hủy **khi bắt đầu hiệu ứng**, thay vì đúng lúc kết thúc, để không thể tránh giá bằng việc đổi vũ khí hoặc thoát game.
+- Fate Reversal không phản các nguồn sát thương không có thực thể tấn công (như ngã hoặc dung nham); sát thương người thi triển vẫn phải chịu là thật.
+- Mirror World chưa tạo chiều không gian mới; Time Stop chưa dừng redstone hoặc block ticks; World Splitter không phá địa hình.
+- Build thành công không có nghĩa đã thử trong game Minecraft.
 
-Mirror World **chưa là một dimension riêng**: đó là đấu trường ánh sáng hình tròn ngay trong thế giới hiện tại, giới hạn khoảng cách và chỉ cho hai người trong trận gây sát thương cho nhau. Các tương tác khác chưa hoàn toàn bị cô lập. Time Stop không ngưng redstone/tick khối. World Splitter không phá khối. Cần kiểm thử trong game.
-
-Ấn chú không xuất hiện trong loot Survival vì cách tìm Sacrifile chưa được chốt. Dùng `/give @s buff_skill_spell:time_stop_sigil`, `/give @s buff_skill_spell:world_splitter_sigil`, `/give @s buff_skill_spell:mirror_world_sigil` để thử.
-
-## Đề xuất Sacrifile mới — chưa thông qua, không có trong mã
-
-| # | Tên | Năng lực | Hy sinh độc đáo |
-| --- | --- | --- | --- |
-| **8** | Fate Reversal | Phản ngược sát thương nhận trong 8 giây | Đốt 5 cấp XP, không hồi máu 90 giây, phong ấn nửa thanh mana sau thi triển |
-| **9** | Hollow Crown | Vòng lưỡi kiếm ma lực tấn công tự động trong 15 giây | **Vũ khí đang cầm bị tiêu hủy** khi sức mạnh kết thúc |
-| **10** | Null Testament | Vô hiệu phép, đạn và hiệu ứng trong vùng lớn 12 giây | **Khóa ngẫu nhiên một ô Spell** trong 5 phút, mù 20 giây |
-| **11** | Blood Moon Pact | Đánh đổi để hút máu và tấn công mạnh trong 20 giây | **Mỗi giây bị mất 1 HP**, bất chấp giáp, tiêu hao hết thức ăn |
-| **12** | The Last Shelter | Dựng kết giới cứu đồng đội trong 15 giây | **Không thể dùng Skill 2 phút** sau đó, mất toàn bộ mana |
-| **13** | Abyss Exchange | Đảo vị trí các kẻ địch trong một khu vực | **Mất vĩnh viễn một món đồ ngẫu nhiên** trong hành trang |
-
-**Chưa duyệt** nghĩa là chưa triển khai các mục 8–13. Đây là các phương án để người chơi chọn hoặc sửa giá phải trả.
+**Không thêm Sacrifile thứ sáu.** Đây là lựa chọn đã chốt.

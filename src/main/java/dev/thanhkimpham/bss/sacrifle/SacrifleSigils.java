@@ -25,7 +25,9 @@ public final class SacrifleSigils {
  }
  private static final Item WORLD=register(SacrifleType.WORLD_SPLITTER);
  private static final Item MIRROR=register(SacrifleType.MIRROR_WORLD);
- public static void register(){WORLD.toString();MIRROR.toString();}
+ private static final Item FATE=register(SacrifleType.FATE_REVERSAL);
+ private static final Item HOLLOW=register(SacrifleType.HOLLOW_CROWN);
+ public static void register(){WORLD.toString();MIRROR.toString();FATE.toString();HOLLOW.toString();}
  private static final class Sigil extends Item {
   private final SacrifleType type;
   private Sigil(SacrifleType type,Properties properties){super(properties);this.type=type;}

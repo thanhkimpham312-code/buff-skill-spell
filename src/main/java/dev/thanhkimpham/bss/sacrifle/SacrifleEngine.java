@@ -9,6 +9,9 @@ import java.util.Set;
 import java.util.UUID;
 
 import dev.thanhkimpham.bss.spell.ManaManager;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -32,8 +35,16 @@ public final class SacrifleEngine {
 
  private static final int SPLIT_CHANNEL=100; // 5s
  private static final int MIRROR_CHANNEL=140; // 7s
+ private static final int FATE_CHANNEL=120; // 6s
+ private static final int HOLLOW_CHANNEL=200; // 10s
  private static final int SPLIT_COOLDOWN=30000; // 25m
  private static final int MIRROR_COOLDOWN=24000; // 20m
+ private static final int FATE_COOLDOWN=24000; // 20m
+ private static final int HOLLOW_COOLDOWN=30000; // 25m
+ private static final int FATE_DURATION=160; // 8s
+ private static final int HOLLOW_DURATION=300; // 15s
+ private static final int FATE_DEBT=1800; // 90s
+ private static final int FATE_XP_LEVELS=5
  private static final int SPLIT_XP_COST=250;
  private static final int MIRROR_DURATION=400; // 20s
 
@@ -52,6 +63,52 @@ public final class SacrifleEngine {
  }
  private static final Map<UUID,Channel> CHANNELS=new HashMap<>();
  private static final Map<UUID,Duel> DUELS=new HashMap<>();
+ private record Fate(ResourceKey<Level> world,long until){}
+ private record Crown(ResourceKey<Level> world,long until){}
+ private static final Map<UUID,Fate> FATES=new HashMap<>();
+ private static final Map<UUID,Crown> CROWNS=new HashMap<>();
+ private static boolean reflecting;
+ private static boolean weaponReady(ServerPlayer p){
+  ItemStack weapon=p.getMainHandItem();
+  return !weapon.isEmpty()&&(weapon.is(ItemTags.SWORDS)||weapon.is(ItemTags.AXES));
+ }
+ private static int cooldown(SacrifleType type){
+  return switch(type){
+   case WORLD_SPLITTER->SPLIT_COOLDOWN;
+   case MIRROR_WORLD->MIRROR_COOLDOWN;
+   case FATE_REVERSAL->FATE_COOLDOWN;
+   case HOLLOW_CROWN->HOLLOW_COOLDOWN;
+   default->0;
+  };
+ }
+ private static int channelTicks(SacrifleType type){
+  return switch(type){
+   case WORLD_SPLITTER->SPLIT_CHANNEL;
+   case MIRROR_WORLD->MIRROR_CHANNEL;
+   case FATE_REVERSAL->FATE_CHANNEL;
+   case HOLLOW_CROWN->HOLLOW_CHANNEL;
+   default->0;
+  };
+ }
+ private static AttachmentType<Long> cooldownAttachment(SacrifleType type){
+  return switch(type){
+   case WORLD_SPLITTER->SacrifleData.WORLD_LAST;
+   case MIRROR_WORLD->SacrifleData.MIRROR_LAST;
+   case FATE_REVERSAL->SacrifleData.FATE_LAST;
+   case HOLLOW_CROWN->SacrifleData.HOLLOW_LAST;
+   default->throw new IllegalArgumentException("Not an active Sacrifle");
+  };
+ }
+ private static int manaCost(ServerPlayer p,SacrifleType type){
+  double multiplier=switch(type){
+   case WORLD_SPLITTER->0.60;
+   case MIRROR_WORLD->0.70;
+   case FATE_REVERSAL->0.75;
+   case HOLLOW_CROWN->0.80;
+   default->1.0;
+  };
+  return (int)Math.ceil(ManaManager.maximum(p)*multiplier);
+ }
 
  public static boolean channeling(ServerPlayer p){
   return CHANNELS.containsKey(p.getUUID());
@@ -61,7 +118,7 @@ public final class SacrifleEngine {
   if(CHANNELS.containsKey(p.getUUID()))return true;
   for(Duel duel:DUELS.values())
    if(duel.caster.equals(p.getUUID())||duel.target.equals(p.getUUID()))return true;
-  return false;
+  return FATES.containsKey(p.getUUID())||CROWNS.containsKey(p.getUUID());
  }
 
  public static void cast(ServerPlayer p,SacrifleType type){
@@ -72,10 +129,8 @@ public final class SacrifleEngine {
   if(TimeStopManager.frozen(level,p))return;
 
   long now=level.getGameTime();
-  long last=p.getAttachedOrElse(type==SacrifleType.WORLD_SPLITTER?
-   SacrifleData.WORLD_LAST:SacrifleData.MIRROR_LAST,
-   type==SacrifleType.WORLD_SPLITTER?-(long)SPLIT_COOLDOWN:-(long)MIRROR_COOLDOWN);
-  int cool=type==SacrifleType.WORLD_SPLITTER?SPLIT_COOLDOWN:MIRROR_COOLDOWN;
+  int cool=cooldown(type);
+  long last=p.getAttachedOrElse(cooldownAttachment(type),-(long)cool);
   if(now-last<cool){
    p.displayClientMessage(Component.translatable("sacrifle.buff_skill_spell.cooldown",
        (cool-(now-last)+1199)/1200),true);
@@ -85,8 +140,13 @@ public final class SacrifleEngine {
    tell(p,"sacrifle.buff_skill_spell.needs_xp");
    return;
   }
-  int manaCost=(int)Math.ceil(ManaManager.maximum(p)*
-    (type==SacrifleType.WORLD_SPLITTER?0.6:0.7));
+  if(type==SacrifleType.FATE_REVERSAL&&p.experienceLevel<FATE_XP_LEVELS){
+   tell(p,"sacrifle.buff_skill_spell.needs_levels");return;
+  }
+  if(type==SacrifleType.HOLLOW_CROWN&&!weaponReady(p)){
+   tell(p,"sacrifle.buff_skill_spell.needs_weapon");return;
+  }
+  int manaCost=manaCost(p,type);
   if(ManaManager.mana(p)<manaCost){
    tell(p,"sacrifle.buff_skill_spell.not_enough_mana");return;
   }
@@ -96,8 +156,8 @@ public final class SacrifleEngine {
    tell(p,"sacrifle.buff_skill_spell.no_target");return;
   }
   CHANNELS.put(p.getUUID(),new Channel(type,level.dimension(),p.position(),
-    p.getYRot(),p.getXRot(),now+(type==SacrifleType.WORLD_SPLITTER?
-        SPLIT_CHANNEL:MIRROR_CHANNEL),enemy==null?null:enemy.getUUID()));
+    p.getYRot(),p.getXRot(),now+channelTicks(type),
+        enemy==null?null:enemy.getUUID()));
   broadcast(p,"sacrifle.buff_skill_spell.warning_other");
  }
 
@@ -125,6 +185,8 @@ public final class SacrifleEngine {
 
  public static void onDisconnect(ServerPlayer p){
   CHANNELS.remove(p.getUUID());
+  FATES.remove(p.getUUID());
+  CROWNS.remove(p.getUUID());
   DUELS.values().removeIf(d->d.caster.equals(p.getUUID())
       ||d.target.equals(p.getUUID()));
  }
@@ -170,8 +232,7 @@ public final class SacrifleEngine {
    }
    it.remove();
    if(!SacrifleManager.equipped(p,ch.type))continue;
-   int manaCost=(int)Math.ceil(ManaManager.maximum(p)*
-     (ch.type==SacrifleType.WORLD_SPLITTER?0.6:0.7));
+   int manaCost=manaCost(p,ch.type);
    if(ManaManager.mana(p)<manaCost){
     tell(p,"sacrifle.buff_skill_spell.cancelled");continue;
    }
@@ -182,6 +243,28 @@ public final class SacrifleEngine {
     p.setAttached(SacrifleData.WORLD_LAST,now);
     p.setAttached(SacrifleData.WORLD_HEAL_LOCK,now+600);
     splitter(p,level);
+   }else if(ch.type==SacrifleType.FATE_REVERSAL){
+    if(p.experienceLevel<FATE_XP_LEVELS){
+     tell(p,"sacrifle.buff_skill_spell.needs_levels");continue;
+    }
+    if(!ManaManager.spend(p,manaCost))continue;
+    p.giveExperienceLevels(-FATE_XP_LEVELS);
+    p.setAttached(SacrifleData.FATE_LAST,now);
+    p.setAttached(SacrifleData.FATE_HEAL_LOCK,now+FATE_DEBT);
+    p.setAttached(SacrifleData.FATE_MANA_LOCK,now+FATE_DEBT);
+    FATES.put(p.getUUID(),new Fate(level.dimension(),now+FATE_DURATION));
+    effect(level,p.position(),ParticleTypes.ENCHANT,60);
+   }else if(ch.type==SacrifleType.HOLLOW_CROWN){
+    if(!weaponReady(p)){
+     tell(p,"sacrifle.buff_skill_spell.needs_weapon");continue;
+    }
+    if(!ManaManager.spend(p,manaCost))continue;
+    // Sacrifice NOW rather than after 15 seconds, avoiding item duplication
+    // on death, hotbar swaps, logout or relog. Sacrifices ONE held weapon.
+    p.getMainHandItem().shrink(1);
+    p.setAttached(SacrifleData.HOLLOW_LAST,now);
+    CROWNS.put(p.getUUID(),new Crown(level.dimension(),now+HOLLOW_DURATION));
+    effect(level,p.position(),ParticleTypes.END_ROD,70);
    }else if(ch.type==SacrifleType.MIRROR_WORLD){
     Entity target=ch.target==null?null:level.getEntity(ch.target);
     if(!(target instanceof LivingEntity living)||!living.isAlive()
@@ -228,6 +311,66 @@ public final class SacrifleEngine {
      level.sendParticles(ParticleTypes.PORTAL,x,d.center.y+1,z,6,0.15,1.0,0.15,0.05);
     }
    }
+  }
+  Iterator<Map.Entry<UUID,Fate>> fateIterator=FATES.entrySet().iterator();
+  while(fateIterator.hasNext()){
+   Map.Entry<UUID,Fate> item=fateIterator.next();
+   Fate fate=item.getValue();
+   ServerPlayer p=server.getPlayerList().getPlayer(item.getKey());
+   ServerLevel world=server.getLevel(fate.world);
+   if(p==null||world==null||p.level()!=world||!p.isAlive()
+       ||world.getGameTime()>=fate.until){fateIterator.remove();continue;}
+   if(world.getGameTime()%6==0)effect(world,p.position(),ParticleTypes.ENCHANT,12);
+  }
+  Iterator<Map.Entry<UUID,Crown>> crownIterator=CROWNS.entrySet().iterator();
+  while(crownIterator.hasNext()){
+   Map.Entry<UUID,Crown> item=crownIterator.next();
+   Crown crown=item.getValue();
+   ServerPlayer p=server.getPlayerList().getPlayer(item.getKey());
+   ServerLevel world=server.getLevel(crown.world);
+   if(p==null||world==null||p.level()!=world||!p.isAlive()
+       ||world.getGameTime()>=crown.until){crownIterator.remove();continue;}
+   long now=world.getGameTime();
+   if(now%4==0){
+    for(int blade=0;blade<6;blade++){
+     double a=now*0.13+blade*(Math.PI/3);
+     Vec3 pos=p.position().add(Math.cos(a)*2.2,1.1+Math.sin(a*1.3)*0.45,Math.sin(a)*2.2);
+     world.sendParticles(ParticleTypes.END_ROD,pos.x,pos.y,pos.z,6,0.1,0.3,0.1,0.05);
+     world.sendParticles(ParticleTypes.CRIT,pos.x,pos.y,pos.z,3,0.1,0.3,0.1,0.08);
+    }
+   }
+   if(now%12==0){
+    List<LivingEntity> targets=new ArrayList<>(world.getEntitiesOfClass(
+       LivingEntity.class,p.getBoundingBox().inflate(8),
+       e->e!=p&&e.isAlive()&&!inDuel(e)));
+    targets.sort((a,b)->Double.compare(a.distanceToSqr(p),b.distanceToSqr(p)));
+    int attacks=0;
+    for(LivingEntity target:targets){
+     if(attacks++>=2)break;
+     target.hurtServer(world,p.damageSources().magic(),3.5f);
+     world.sendParticles(ParticleTypes.CRIT,target.getX(),target.getY()+1,target.getZ(),
+       12,0.28,0.5,0.28,0.12);
+    }
+   }
+  }
+ }
+
+ /** Reflect actual damage received, not estimated raw incoming damage. */
+ public static void afterDamage(LivingEntity victim,DamageSource source,float taken){
+  if(reflecting||taken<=0||!(victim instanceof ServerPlayer player))return;
+  Fate fate=FATES.get(player.getUUID());
+  if(fate==null||player.level().dimension()!=fate.world
+      ||player.level().getGameTime()>=fate.until)return;
+  Entity origin=source.getEntity();
+  if(!(origin instanceof LivingEntity enemy)||enemy==player
+      ||!enemy.isAlive()||enemy.level()!=player.level())return;
+  if(player.level() instanceof ServerLevel level){
+   reflecting=true;
+   try{
+    enemy.hurtServer(level,player.damageSources().magic(),taken);
+    level.sendParticles(ParticleTypes.ENCHANT,enemy.getX(),enemy.getY()+1,
+       enemy.getZ(),15,0.3,0.6,0.3,0.10);
+   }finally{reflecting=false;}
   }
  }
 

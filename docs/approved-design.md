@@ -46,9 +46,7 @@ Cập nhật: 2026-12-07. **Đây là tài liệu chốt ý tưởng, chưa ph�
 
 ## SACRIFLE
 
-**Đã duyệt hiệu ứng:** **Time Stop**, dừng thời gian 10 giây. Trong v0.5.0 đã có bản đầu tiên dừng tick thực thể và phóng thể cùng chiều không gian; chưa dừng redstone và toàn bộ block tick. Giá phải trả tham khảo trong [sacrifle-design.md](sacrifle-design.md).
-
-6 Sacrifle khác chỉ là **đề xuất, chưa được duyệt**, không được đưa vào game trước khi người chơi chọn.
+**Đã duyệt đúng 5 chiêu, không thêm chiêu thứ sáu:** Time Stop, World Splitter, Mirror World, Fate Reversal, Hollow Crown. Chỉ trang bị một Sacrifile. Giá phải trả khác nhau giữa các chiêu. Xem [sacrifle-design.md](sacrifle-design.md).
 
 ## Đề xuất bị loại bỏ
 - **Recovery** (giảm hồi chiêu Skill).

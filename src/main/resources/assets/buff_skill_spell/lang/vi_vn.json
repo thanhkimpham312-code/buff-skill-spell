@@ -107,5 +107,12 @@
   "sacrifle.buff_skill_spell.needs_xp": "World Splitter cần 250 điểm XP.",
   "sacrifle.buff_skill_spell.not_enough_mana": "Không đủ mana để niệm Sacrifile.",
   "sacrifle.buff_skill_spell.no_target": "Mirror World cần mục tiêu sống trước mặt, trong tầm 8 block.",
-  "sacrifle.buff_skill_spell.warning_other": "%s đang niệm một SACRIFILE!"
+  "sacrifle.buff_skill_spell.warning_other": "%s đang niệm một SACRIFILE!",
+  "item.buff_skill_spell.fate_reversal_sigil": "Ấn chú Fate Reversal",
+  "item.buff_skill_spell.hollow_crown_sigil": "Ấn chú Hollow Crown",
+  "sacrifle.buff_skill_spell.fate_reversal.name": "Fate Reversal — Đảo ngược số phận",
+  "sacrifle.buff_skill_spell.hollow_crown.name": "Hollow Crown — Vương miện rỗng",
+  "sacrifle.buff_skill_spell.needs_levels": "Fate Reversal cần 5 cấp XP.",
+  "sacrifle.buff_skill_spell.needs_weapon": "Hollow Crown cần cầm một thanh kiếm hoặc rìu để hiến tế.",
+  "sacrifle.buff_skill_spell.weapon_sacrificed": "Vũ khí đã bị hiến tế cho Hollow Crown!"
 }

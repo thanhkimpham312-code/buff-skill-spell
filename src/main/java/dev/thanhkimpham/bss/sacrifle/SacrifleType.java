@@ -1,9 +1,11 @@
 package dev.thanhkimpham.bss.sacrifle;
-/** Stable ordinal IDs. Only three approved Sacrifiles. */
+/** Stable ordinal IDs. Five approved Sacrifiles; append only. */
 public enum SacrifleType {
  TIME_STOP("time_stop"),
  WORLD_SPLITTER("world_splitter"),
- MIRROR_WORLD("mirror_world");
+ MIRROR_WORLD("mirror_world"),
+ FATE_REVERSAL("fate_reversal"),
+ HOLLOW_CROWN("hollow_crown");
  private final String id;
  SacrifleType(String id){this.id=id;}
  public String key(){return id;}

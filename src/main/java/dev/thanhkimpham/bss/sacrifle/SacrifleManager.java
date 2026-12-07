@@ -68,7 +68,9 @@ public final class SacrifleManager {
   else SacrifleEngine.cast(p,chosen);
  }
  public static boolean healingBlocked(ServerPlayer p){
-  return p.level().getGameTime()<p.getAttachedOrElse(SacrifleData.WORLD_HEAL_LOCK,0L);
+  long now=p.level().getGameTime();
+  return now<p.getAttachedOrElse(SacrifleData.WORLD_HEAL_LOCK,0L)
+     ||now<p.getAttachedOrElse(SacrifleData.FATE_HEAL_LOCK,0L);
  }
  public static float healingMultiplier(ServerPlayer p){
   if(healingBlocked(p))return 0f;

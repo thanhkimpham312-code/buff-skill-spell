@@ -45,6 +45,8 @@ jobs:
           unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/network/SacrifleStateS2CPayload.class'
           unzip -Z1 "$JAR" | grep -Fx 'assets/buff_skill_spell/items/world_splitter_sigil.json'
           unzip -Z1 "$JAR" | grep -Fx 'assets/buff_skill_spell/items/mirror_world_sigil.json'
+          unzip -Z1 "$JAR" | grep -Fx 'assets/buff_skill_spell/items/fate_reversal_sigil.json'
+          unzip -Z1 "$JAR" | grep -Fx 'assets/buff_skill_spell/items/hollow_crown_sigil.json'
           unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/mixin/ServerLevelMixin.class'
           unzip -Z1 "$JAR" | grep -Fx 'assets/buff_skill_spell/items/time_stop_sigil.json'
           unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/client/SpellHudClient.class'
@@ -58,7 +60,7 @@ jobs:
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: buff-skill-spell-0.6.0
+          name: buff-skill-spell-0.7.0
           path: build/distributable/*.jar
           if-no-files-found: error
           retention-days: 30

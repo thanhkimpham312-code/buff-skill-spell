@@ -107,5 +107,12 @@
   "sacrifle.buff_skill_spell.needs_xp": "World Splitter requires 250 XP points.",
   "sacrifle.buff_skill_spell.not_enough_mana": "Not enough mana for this Sacrifile.",
   "sacrifle.buff_skill_spell.no_target": "Mirror World needs a living target within 8 blocks.",
-  "sacrifle.buff_skill_spell.warning_other": "%s is channeling a SACRIFILE!"
+  "sacrifle.buff_skill_spell.warning_other": "%s is channeling a SACRIFILE!",
+  "item.buff_skill_spell.fate_reversal_sigil": "Fate Reversal Sigil",
+  "item.buff_skill_spell.hollow_crown_sigil": "Hollow Crown Sigil",
+  "sacrifle.buff_skill_spell.fate_reversal.name": "Fate Reversal",
+  "sacrifle.buff_skill_spell.hollow_crown.name": "Hollow Crown",
+  "sacrifle.buff_skill_spell.needs_levels": "Fate Reversal requires 5 XP levels.",
+  "sacrifle.buff_skill_spell.needs_weapon": "Hollow Crown requires a sword or axe in the main hand to sacrifice.",
+  "sacrifle.buff_skill_spell.weapon_sacrificed": "Your weapon was sacrificed to Hollow Crown!"
 }
