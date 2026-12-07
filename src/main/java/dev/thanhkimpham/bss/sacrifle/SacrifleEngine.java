@@ -44,7 +44,7 @@ public final class SacrifleEngine {
  private static final int FATE_DURATION=160; // 8s
  private static final int HOLLOW_DURATION=300; // 15s
  private static final int FATE_DEBT=1800; // 90s
- private static final int FATE_XP_LEVELS=5
+ private static final int FATE_XP_LEVELS=5;
  private static final int SPLIT_XP_COST=250;
  private static final int MIRROR_DURATION=400; // 20s
 
