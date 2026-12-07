@@ -16,6 +16,7 @@ import net.minecraft.world.entity.LivingEntity;
 import dev.thanhkimpham.bss.buff.BuffManager;
 import dev.thanhkimpham.bss.buff.BuffType;
 import dev.thanhkimpham.bss.skill.SkillManager;
+import dev.thanhkimpham.bss.spell.SpellEngine;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
@@ -43,6 +44,7 @@ public abstract class LivingEntityMixin {
         }
         if (source.is(DamageTypes.PLAYER_ATTACK) && source.getEntity() instanceof ServerPlayer attacker) {
             amount *= SkillManager.counterMultiplier(attacker);
+            amount *= SpellEngine.berserkerMultiplier(attacker);
         }
         return amount;
     }

@@ -11,6 +11,7 @@ import net.minecraft.world.damagesource.DamageTypes;
 import dev.thanhkimpham.bss.buff.*;
 import dev.thanhkimpham.bss.network.*;
 import dev.thanhkimpham.bss.skill.SkillManager;
+import dev.thanhkimpham.bss.spell.*;
 
 public final class BuffSkillSpellMod implements ModInitializer {
     public static final String MOD_ID = "buff_skill_spell";
@@ -19,10 +20,19 @@ public final class BuffSkillSpellMod implements ModInitializer {
     public void onInitialize() {
         // Ensure the persistent attachment is registered.
         BuffData.LEVELS.toString();
+        SpellData.UNLOCKED.toString();
+        SpellData.MANA.toString();
+        SpellData.UNDYING_LAST.toString();
+        SpellBooks.register();
 
         PayloadTypeRegistry.playC2S().register(UpgradeBuffC2SPayload.ID, UpgradeBuffC2SPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(BuffStateS2CPayload.ID, BuffStateS2CPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(SkillActionC2SPayload.ID, SkillActionC2SPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(SpellActionC2SPayload.ID, SpellActionC2SPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(SpellStateS2CPayload.ID, SpellStateS2CPayload.CODEC);
+
+        ServerPlayNetworking.registerGlobalReceiver(SpellActionC2SPayload.ID, (payload, context) ->
+                SpellEngine.handle(context.player(), payload.action()));
 
         ServerPlayNetworking.registerGlobalReceiver(SkillActionC2SPayload.ID, (payload, context) ->
                 SkillManager.handle(context.player(), payload.action(), payload.pressed()));
@@ -35,19 +45,27 @@ public final class BuffSkillSpellMod implements ModInitializer {
             BuffManager.sync(context.player());
         });
 
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
-                SkillManager.clear(handler.player));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            SkillManager.clear(handler.player);
+            SpellEngine.clear(handler.player);
+            ManaManager.clear(handler.player);
+        });
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             SkillManager.clear(handler.player);
+            SpellEngine.clear(handler.player);
+            ManaManager.clear(handler.player);
             BuffEffects.applyAttributes(handler.player);
             BuffManager.sync(handler.player);
+            ManaManager.sync(handler.player);
         });
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 BuffEffects.applyAttributes(player);
                 SkillManager.tick(player);
+                SpellEngine.tick(player);
+                ManaManager.tick(player);
                 // 5 seconds at 20 TPS. At level five, 1 HP per pulse.
                 if (player.tickCount % 100 == 0 && player.isAlive()) {
                     int regen = BuffManager.level(player, BuffType.REGENERATION);
@@ -59,10 +77,12 @@ public final class BuffSkillSpellMod implements ModInitializer {
         });
 
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
-                SkillManager.allowDamage(entity, source));
+                SkillManager.allowDamage(entity, source) && SpellEngine.allowDamage(entity, source, amount));
 
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamageTaken, damageTaken, blocked) -> {
-            if (blocked || damageTaken <= 0 || !source.is(DamageTypes.PLAYER_ATTACK)) return;
+            if (blocked || damageTaken <= 0) return;
+            SpellEngine.afterDamage(entity, source, damageTaken);
+            if (!source.is(DamageTypes.PLAYER_ATTACK)) return;
             if (source.getEntity() instanceof ServerPlayer attacker && attacker != entity) {
                 int level = BuffManager.level(attacker, BuffType.LIFESTEAL);
                 if (level > 0 && attacker.isAlive()) {

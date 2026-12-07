@@ -41,6 +41,7 @@ public final class BuffSkillSpellClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        SpellHudClient.register();
         ClientPlayNetworking.registerGlobalReceiver(BuffStateS2CPayload.ID, (payload, context) -> {
             context.client().execute(() -> {
                 BuffScreen.acceptState(payload);

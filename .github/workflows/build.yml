@@ -35,6 +35,10 @@ jobs:
           unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/buff/BuffManager.class'
           unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/client/BuffScreen.class'
           unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/skill/SkillManager.class'
+          unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/spell/SpellEngine.class'
+          unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/spell/SpellBooks.class'
+          unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/client/SpellHudClient.class'
+          unzip -Z1 "$JAR" | grep -Fx 'assets/buff_skill_spell/items/the_way_spellbook.json'
           unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/network/SkillActionC2SPayload.class'
           unzip -Z1 "$JAR" | grep -Fx 'assets/buff_skill_spell/lang/vi_vn.json'
           unzip -Z1 "$JAR" | grep -Fx 'buff_skill_spell.mixins.json'
@@ -44,7 +48,7 @@ jobs:
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: buff-skill-spell-0.3.3
+          name: buff-skill-spell-0.4.0
           path: build/distributable/*.jar
           if-no-files-found: error
           retention-days: 30
