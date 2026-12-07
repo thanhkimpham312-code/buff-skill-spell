@@ -243,7 +243,7 @@ public final class SacrifleEngine {
   }catch(RuntimeException ignored){}
   // No usable return marker: avoid permanently trapping a player in a void realm.
   ServerLevel home=((ServerLevel)p.level()).getServer().overworld();
-  BlockPos spawn=home.getSharedSpawnPos();
+  BlockPos spawn=home.getRespawnData().pos();
   returnPlayer(p,home,Vec3.atBottomCenterOf(spawn.above()),p.getYRot(),p.getXRot());
  }
  private static boolean inDuel(Entity e){
