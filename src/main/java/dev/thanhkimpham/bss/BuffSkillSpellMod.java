@@ -57,7 +57,8 @@ public final class BuffSkillSpellMod implements ModInitializer {
             }
         });
 
-        ServerLivingEntityEvents.ALLOW_DAMAGE.register(SkillManager::allowDamage);
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
+                SkillManager.allowDamage(entity, source));
 
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamageTaken, damageTaken, blocked) -> {
             if (blocked || damageTaken <= 0 || !source.is(DamageTypes.PLAYER_ATTACK)) return;
