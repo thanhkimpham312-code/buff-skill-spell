@@ -1,21 +1,18 @@
 # Buff, Skill and Spell
 
-Mod Minecraft Java Edition **1.21.11** sử dụng **Fabric**, **Java 21**.
+**Minecraft Java 1.21.11 • Fabric • Java 21**. Bản **0.2.0**.
 
-## Trạng thái
+## Đã triển khai
+- 13 Buff có cấp 0–5, nâng bằng **điểm XP**, tăng giá theo cấp.
+- Menu nâng cấp bằng phím **B** (đổi được trong Controls). Trừ XP và cập nhật cấp **trên server**, hoạt động theo kiến trúc singleplayer/multiplayer.
+- Tiến độ Buff được lưu theo từng người chơi và giữ qua cái chết.
+- Trị số xem [docs/buff-balance.md](docs/buff-balance.md).
 
-**0.1.0 — Khởi tạo dự án.** Mã nguồn ở giai đoạn nền tảng kỹ thuật; **chưa có Buff, Skill, Spell hoặc Sacrifle hoạt động trong game**. Không nhầm danh sách thiết kế với tính năng đã triển khai.
+## Chưa triển khai
+- Skill (Dash/Parry...), Spell, Sacrifle, Aura. Ý tưởng đã duyệt xem [docs/approved-design.md](docs/approved-design.md).
 
-## Thiết kế đã thống nhất
+## Build / cài đặt
+Vào [GitHub Actions](https://github.com/thanhkimpham312-code/buff-skill-spell/actions), chọn bản **success**, tải artifact `buff-skill-spell-0.2.0`. Giải nén, chép **buff-skill-spell-0.2.0.jar** vào `.minecraft/mods` và xóa phiên bản cũ. Cần Fabric Loader và Fabric API đúng Minecraft 1.21.11.
 
-Xem [docs/approved-design.md](docs/approved-design.md) để biết các Buff đã duyệt, hai Spell bị động, hai đặc tính Skill và các đề xuất bị loại bỏ.
+Build thành công không đồng nghĩa đã kiểm thử thực tế trong Minecraft.
 
-## Build
-
-Yêu cầu JDK 21 và Gradle. Chạy `gradle build`, hoặc tải JAR được build từ tab [Actions](https://github.com/thanhkimpham312-code/buff-skill-spell/actions) sau khi workflow thành công.
-
-JAR phát hành (không phải `-sources.jar`) nằm trong artifact `buff-skill-spell-<version>`. Chỉ cài bản JAR khi Actions đã báo **success**.
-
-## Nguyên tắc cập nhật
-
-Không tự thêm gameplay, thông số cân bằng, chi phí nâng cấp, cơ chế nhận điểm, Skill hay Spell ngoài nội dung người dùng yêu cầu và thống nhất.

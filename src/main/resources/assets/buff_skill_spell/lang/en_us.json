@@ -1,0 +1,19 @@
+{
+  "key.category.buff_skill_spell.general": "Buff, Skill and Spell",
+  "key.buff_skill_spell.open_buff": "Open Buff Upgrades",
+  "gui.buff_skill_spell.title": "Buff Upgrades",
+  "gui.buff_skill_spell.xp": "Available XP: %s",
+  "buff.buff_skill_spell.max_health": "Max Health",
+  "buff.buff_skill_spell.regeneration": "Regeneration",
+  "buff.buff_skill_spell.healing_efficiency": "Healing Efficiency",
+  "buff.buff_skill_spell.armor_break": "Armor Break",
+  "buff.buff_skill_spell.iron_body": "Iron Body",
+  "buff.buff_skill_spell.strength": "Strength",
+  "buff.buff_skill_spell.attack_speed": "Attack Speed",
+  "buff.buff_skill_spell.agility": "Agility",
+  "buff.buff_skill_spell.poise": "Poise",
+  "buff.buff_skill_spell.featherfall": "Featherfall",
+  "buff.buff_skill_spell.precision": "Precision",
+  "buff.buff_skill_spell.lifesteal": "Lifesteal",
+  "buff.buff_skill_spell.resistance": "Resistance"
+}

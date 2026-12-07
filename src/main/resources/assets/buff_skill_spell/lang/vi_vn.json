@@ -1,0 +1,19 @@
+{
+  "key.category.buff_skill_spell.general": "Buff, Skill and Spell",
+  "key.buff_skill_spell.open_buff": "Mở nâng cấp Buff",
+  "gui.buff_skill_spell.title": "Nâng cấp Buff",
+  "gui.buff_skill_spell.xp": "XP hiện có: %s",
+  "buff.buff_skill_spell.max_health": "Máu tối đa",
+  "buff.buff_skill_spell.regeneration": "Hồi máu theo thời gian",
+  "buff.buff_skill_spell.healing_efficiency": "Hiệu quả hồi máu",
+  "buff.buff_skill_spell.armor_break": "Phá giáp",
+  "buff.buff_skill_spell.iron_body": "Thân thể cứng cáp",
+  "buff.buff_skill_spell.strength": "Sức mạnh",
+  "buff.buff_skill_spell.attack_speed": "Tốc độ đánh",
+  "buff.buff_skill_spell.agility": "Nhanh nhẹn",
+  "buff.buff_skill_spell.poise": "Chống hất văng",
+  "buff.buff_skill_spell.featherfall": "Giảm sát thương rơi",
+  "buff.buff_skill_spell.precision": "Chí mạng",
+  "buff.buff_skill_spell.lifesteal": "Hút máu",
+  "buff.buff_skill_spell.resistance": "Kháng hiệu ứng xấu"
+}
