@@ -26,13 +26,11 @@ public final class TimeStopSigil extends Item {
  @Override public InteractionResult use(Level level,Player player,InteractionHand hand){
   if(level.isClientSide())return InteractionResult.SUCCESS;
   if(!(player instanceof ServerPlayer p))return InteractionResult.PASS;
-  if(TimeStopManager.owns(p)){
+  if(!SacrifleManager.learn(p,SacrifleType.TIME_STOP)){
    p.displayClientMessage(Component.translatable("sacrifle.buff_skill_spell.already_known"),true);
    return InteractionResult.FAIL;
   }
-  p.setAttached(SacrifleData.OWNED,true);
-  TimeStopManager.applyPenalty(p);
-  if(!p.isCreative())player.getItemInHand(hand).shrink(1);
+   if(!p.isCreative())player.getItemInHand(hand).shrink(1);
   p.displayClientMessage(Component.translatable("sacrifle.buff_skill_spell.learned"),false);
   return InteractionResult.SUCCESS;
  }

@@ -1,38 +1,44 @@
 # Buff, Skill and Spell
 
-**Minecraft Java 1.21.11 • Fabric • Java 21**. Bản **0.5.0**.
+**Minecraft Java 1.21.11 • Fabric • Java 21 — v0.6.0**
 
-## Đã triển khai
-- 13 Buff có cấp 0–5, nâng bằng **điểm XP**, tăng giá theo cấp.
-- Menu nâng cấp bằng phím **B** (đổi được trong Controls). Trừ XP và cập nhật cấp **trên server**, hoạt động theo kiến trúc singleplayer/multiplayer.
-- Tiến độ Buff được lưu theo từng người chơi và giữ qua cái chết.
-- Trị số xem [docs/buff-balance.md](docs/buff-balance.md).
+## Buff và Skill
 
-## Skill
-- **Dash (1), Parry (2), Backstep (3), Roll (4), Block (5 giữ)**. Block khác Parry; Parry chỉ cần căn thời điểm đỡ **một lần**, thành công thì nhân vật tự phản công kẻ tấn công cận chiến gần đó (Perfect Timing ×1.5).
-- Chi tiết thời gian, hồi chiêu, khả năng phòng thủ xem [docs/skill-controls.md](docs/skill-controls.md).
-- Roll hiện có di chuyển né và bụi, chưa có hoạt ảnh xoay người 3D.
+13 Buff nâng bằng XP, menu Buff **B**. Năm Skill: Dash **1**, Parry **2** (đỡ đúng nhịp, tự phản công), Backstep **3**, Roll **4**, Block **5 giữ**.
 
-## Spell, mana và sách ma pháp
-- Có **16 Spell chủ động**, **2 Spell bị động** trong bộ đăng ký (phải học qua sách trước khi dùng).
-- Thanh mana mảnh trên hotbar; mỗi Spell mở khóa làm tăng mana tối đa và tốc độ hồi.
-- **M** chọn Spell, **C** thi triển; Double Jump dùng lần bấm Space thứ hai trên không.
-- Mỗi sách ma pháp được loot ngẫu nhiên tại rương chiến lợi phẩm của công trình có loot table dạng `chests/*`, tỉ lệ 20% mỗi rương.
-- Thông số và giới hạn hiệu ứng xem [docs/spell-design.md](docs/spell-design.md). False Reality và Impossible Rain hiện có hiệu ứng hình ảnh giới hạn, chưa phải mô phỏng hoàn chỉnh.
+## Spell — phím V
 
-## Sacrifle
-- **Time Stop (Sacrifle đầu tiên):** dừng tick sinh vật và phóng thể ở cùng chiều không gian trong **10 giây**; nhân vật thi triển vẫn hoạt động. Khóa vị trí người chơi khác. Chưa dừng toàn bộ redstone/block ticks.
-- **Giá phải trả:** khi sở hữu mất **4 tim máu tối đa**, bất động 8 giây khi niệm, tiêu toàn bộ mana, hồi chiêu 30 phút, nhận Weakness 20 giây sau khi dừng thời gian kết thúc. Đèn hạt sáng và cảnh báo trong 48 block.
-- Phím **K** để niệm Time Stop (đổi được trong Controls).
-- Để thử, dùng `/give @s buff_skill_spell:time_stop_sigil` rồi chuột phải vào vật phẩm để sở hữu. **Chưa thiết kế cách tìm Sacrifle trong Survival**, nên chưa tự thêm vật phẩm vào loot.
-- Xem [docs/sacrifle-design.md](docs/sacrifle-design.md) để phân biệt chiêu đã làm và 6 đề xuất chưa duyệt.
+- **V** mở menu Spell và Sacrifile. Chỉ **3 Spell** được trang bị, **tính cả Spell bị động**. Sách có thể mở khóa nhiều Spell; Spell chưa trang bị không thể dùng.
+- **M** đổi Spell đang trang bị; **C** thi triển; **Space lần hai** để Double Jump nếu đã trang bị.
+- **K** thi triển **1 Sacrifile đang trang bị**. Có thể học nhiều ấn chú nhưng chỉ một ở trong ô Sacrifile.
+- Các ô trang bị lưu qua chết và đăng nhập; server kiểm tra các yêu cầu trang bị/sử dụng.
+- Mana tối đa và hồi mana tăng theo **tổng số Spell đã học** chứ không phải số ô trang bị.
+- Sách ma pháp trong rương công trình vẫn hoạt động. Xem [docs/spell-design.md](docs/spell-design.md).
 
-## Chưa triển khai
-- Các Sacrifle khác ngoài Time Stop và Aura. Xem [docs/approved-design.md](docs/approved-design.md).
+## 3 Sacrifile được duyệt
 
-## Build / cài đặt
-Vào [GitHub Actions](https://github.com/thanhkimpham312-code/buff-skill-spell/actions), chọn bản **success**, tải artifact `buff-skill-spell-0.5.0`. Giải nén, chép **buff-skill-spell-0.5.0.jar** vào `.minecraft/mods` và xóa phiên bản cũ. Cần Fabric Loader và Fabric API đúng Minecraft 1.21.11.
+| Sacrifile | Sức mạnh | Cái giá khác nhau |
+| --- | --- | --- |
+| **Time Stop** | Dừng tick thực thể 10 giây | **−4 tim tối đa khi trang bị**, niệm 8 giây, cần đầy mana rồi tiêu hết, Weakness 20 giây, hồi 30 phút |
+| **World Splitter** | Chém năng lượng theo đường nhìn 30 block | **−25% mana tối đa khi trang bị**, niệm 5 giây, dùng 250 điểm XP + 60% mana, cấm hồi máu 30 giây, hồi 25 phút |
+| **Mirror World** | Đấu trường 20 giây: cô lập sát thương giữa người niệm và mục tiêu | **−50% hiệu quả hồi máu khi trang bị**, niệm 7 giây, dùng 70% mana, Weakness II và Slowness II 30 giây, hồi 20 phút |
 
-Build thành công không đồng nghĩa đã kiểm thử thực tế trong Minecraft.
+Để thử Sacrifile (ấn chú chưa xuất hiện trong loot thường):
 
-**Chú ý:** Các phím 1–5 trùng với phím chọn ô hotbar mặc định của Minecraft. Có thể đổi phím hotbar hoặc phím Skill trong Controls để tránh kích hoạt đồng thời.
+```mcfunction
+/give @s buff_skill_spell:time_stop_sigil
+/give @s buff_skill_spell:world_splitter_sigil
+/give @s buff_skill_spell:mirror_world_sigil
+```
+
+Chuột phải vào ấn chú để học, nhấn **V** chọn một Sacrifile, nhấn **K** để niệm.
+
+**Giới hạn:** Time Stop chưa dừng block/redstone ticks. Mirror World hiện là **đấu trường có giới hạn và cô lập sát thương trong thế giới hiện tại**, chưa phải chiều không gian riêng. World Splitter không phá địa hình. Hệ thống còn cần kiểm thử thực tế.
+
+Xem [docs/sacrifle-design.md](docs/sacrifle-design.md) và [docs/approved-design.md](docs/approved-design.md).
+
+## Build
+
+Tại [GitHub Actions](https://github.com/thanhkimpham312-code/buff-skill-spell/actions), chọn workflow **success**, tải artifact `buff-skill-spell-0.6.0`, giải nén và chép **buff-skill-spell-0.6.0.jar** vào `.minecraft/mods`. Xóa JAR cũ. Cần Fabric Loader và Fabric API đúng Minecraft 1.21.11.
+
+**Build thành công không tương đương kiểm thử trong trò chơi.** Phím 1–5 có thể trùng phím chọn hotbar; đổi trong Controls nếu cần.

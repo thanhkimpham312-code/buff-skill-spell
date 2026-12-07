@@ -22,12 +22,19 @@ public final class BuffSkillSpellMod implements ModInitializer {
         // Ensure the persistent attachment is registered.
         BuffData.LEVELS.toString();
         SpellData.UNLOCKED.toString();
+        SpellData.EQUIPPED.toString();
         SpellData.MANA.toString();
         SpellData.UNDYING_LAST.toString();
         SpellBooks.register();
         SacrifleData.OWNED.toString();
         SacrifleData.LAST_CAST.toString();
+        SacrifleData.NEW_OWNED.toString();
+        SacrifleData.EQUIPPED.toString();
+        SacrifleData.WORLD_LAST.toString();
+        SacrifleData.MIRROR_LAST.toString();
+        SacrifleData.WORLD_HEAL_LOCK.toString();
         TimeStopSigil.register();
+        SacrifleSigils.register();
 
         PayloadTypeRegistry.playC2S().register(UpgradeBuffC2SPayload.ID, UpgradeBuffC2SPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(BuffStateS2CPayload.ID, BuffStateS2CPayload.CODEC);
@@ -35,8 +42,21 @@ public final class BuffSkillSpellMod implements ModInitializer {
         PayloadTypeRegistry.playC2S().register(SpellActionC2SPayload.ID, SpellActionC2SPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(SpellStateS2CPayload.ID, SpellStateS2CPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(TimeStopC2SPayload.ID, TimeStopC2SPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(SpellEquipC2SPayload.ID, SpellEquipC2SPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(SacrifleEquipC2SPayload.ID, SacrifleEquipC2SPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(SacrifleStateS2CPayload.ID, SacrifleStateS2CPayload.CODEC);
+
         ServerPlayNetworking.registerGlobalReceiver(TimeStopC2SPayload.ID,
-            (payload,context)->TimeStopManager.request(context.player()));
+            (payload,context)->SacrifleManager.cast(context.player()));
+        ServerPlayNetworking.registerGlobalReceiver(SpellEquipC2SPayload.ID,(payload,context)->{
+            if(payload.index()>=0)ManaManager.toggle(context.player(),payload.index());
+            ManaManager.sync(context.player());
+        });
+        ServerPlayNetworking.registerGlobalReceiver(SacrifleEquipC2SPayload.ID,(payload,context)->{
+            if(payload.index()>=0)SacrifleManager.toggle(context.player(),payload.index());
+            SacrifleManager.sync(context.player());
+            ManaManager.sync(context.player());
+        });
 
         ServerPlayNetworking.registerGlobalReceiver(SpellActionC2SPayload.ID, (payload, context) ->
                 SpellEngine.handle(context.player(), payload.action()));
@@ -57,6 +77,7 @@ public final class BuffSkillSpellMod implements ModInitializer {
             SpellEngine.clear(handler.player);
             ManaManager.clear(handler.player);
             TimeStopManager.onDisconnect(handler.player);
+            SacrifleEngine.onDisconnect(handler.player);
         });
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
@@ -67,10 +88,12 @@ public final class BuffSkillSpellMod implements ModInitializer {
             TimeStopManager.applyPenalty(handler.player);
             BuffManager.sync(handler.player);
             ManaManager.sync(handler.player);
+            SacrifleManager.sync(handler.player);
         });
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             TimeStopManager.tick(server);
+            SacrifleEngine.tick(server);
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 TimeStopManager.applyPenalty(player);
                 if (TimeStopManager.frozen((net.minecraft.server.level.ServerLevel)player.level(),player)) continue;
@@ -90,6 +113,7 @@ public final class BuffSkillSpellMod implements ModInitializer {
 
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
                 TimeStopManager.allowDamage(entity, source)
+                    && SacrifleEngine.allowDamage(entity, source)
                     && SkillManager.allowDamage(entity, source)
                     && SpellEngine.allowDamage(entity, source, amount));
 

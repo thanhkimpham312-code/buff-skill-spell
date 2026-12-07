@@ -1,4 +1,5 @@
 package dev.thanhkimpham.bss.spell;
+import java.util.List;
 import java.util.Map;
 import com.mojang.serialization.Codec;
 import net.minecraft.resources.Identifier;
@@ -10,6 +11,9 @@ public final class SpellData {
  public static final AttachmentType<Map<String,Boolean>> UNLOCKED=AttachmentRegistry.create(
   Identifier.fromNamespaceAndPath(BuffSkillSpellMod.MOD_ID,"learned_spells"),
   b->b.persistent(Codec.unboundedMap(Codec.STRING,Codec.BOOL)).copyOnDeath());
+ public static final AttachmentType<List<String>> EQUIPPED=AttachmentRegistry.create(
+  Identifier.fromNamespaceAndPath(BuffSkillSpellMod.MOD_ID,"equipped_spells"),
+  b->b.initializer(List::of).persistent(Codec.STRING.listOf()).copyOnDeath());
  public static final AttachmentType<Float> MANA=AttachmentRegistry.create(
   Identifier.fromNamespaceAndPath(BuffSkillSpellMod.MOD_ID,"mana"),
   b->b.initializer(()->100f).persistent(Codec.FLOAT).copyOnDeath());

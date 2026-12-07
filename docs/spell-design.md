@@ -1,4 +1,4 @@
-# Spell — thiết kế và triển khai v0.4.0
+# Spell — thiết kế và triển khai v0.6.0
 
 ## Đã phê duyệt
 
@@ -14,7 +14,7 @@
 - Sách ma pháp có 20% cơ hội xuất hiện trong các **rương loot công trình** có đường dẫn loot table `*/chests/*` (bao gồm vanilla và mod khác dùng quy ước chests/) (đền, hầm mỏ, thành cổ, làng, pháo đài, v.v.); các structure không có rương loot không thể đảm bảo có sách.
 - Dùng chuột phải sách để học. Sách đã học không bị tiêu thụ lại. Trạng thái học và mana lưu lại khi chết/đăng nhập.
 - Mana cơ sở: **100**, tăng **12** mỗi Spell đã học, cả bị động. Hồi cơ sở **1.6 mana/giây**, tăng thêm **0.5 mana/giây** mỗi Spell đã học.
-- Thanh mana **dài và mảnh phía trên hotbar**. Nhấn `M` để chuyển Spell đang biết; `C` thi triển. **Double Jump:** sau khi học, bấm **Space lần thứ hai giữa không trung**, tiêu 12 mana.
+- Thanh mana **dài và mảnh phía trên hotbar**. Nhấn **V** mở menu trang bị **3 Spell (kể cả bị động)**, `M` để chuyển giữa Spell chủ động đã trang bị; `C` thi triển. **Double Jump:** phải học **và trang bị**, bấm **Space lần thứ hai giữa không trung**, tiêu 12 mana. Những Spell đã học nhưng không trang bị sẽ không hoạt động.
 - Skill vẫn dùng 1–5; menu Buff vẫn dùng B.
 
 ## Mức tiêu hao mana mỗi Spell

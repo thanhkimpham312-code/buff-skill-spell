@@ -1,46 +1,93 @@
 package dev.thanhkimpham.bss.spell;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import dev.thanhkimpham.bss.network.SpellStateS2CPayload;
+import dev.thanhkimpham.bss.sacrifle.SacrifleManager;
+import dev.thanhkimpham.bss.sacrifle.SacrifleType;
+
+/**
+ * All Spell equipment validation is server-authoritative.
+ * Learned spells can be unlimited; EQUIPPED is capped at 3, INCLUDING passives.
+ */
 public final class ManaManager {
  private ManaManager(){}
+ public static final int MAX_SLOTS=3;
  private static final Map<UUID,Integer> SELECTED=new HashMap<>();
+
  public static boolean knows(ServerPlayer p,SpellType s){
   return Boolean.TRUE.equals(p.getAttachedOrElse(SpellData.UNLOCKED,Map.of()).get(s.key()));
+ }
+ public static List<String> slots(ServerPlayer p){
+  List<String> raw=p.getAttachedOrElse(SpellData.EQUIPPED,List.of());
+  List<String> safe=new ArrayList<>(MAX_SLOTS);
+  for(String name:raw){
+   if(safe.size()>=MAX_SLOTS)break;
+   for(SpellType type:SpellType.values()){
+    if(type.key().equals(name)&&knows(p,type)&&!safe.contains(name))safe.add(name);
+   }
+  }
+  return List.copyOf(safe);
+ }
+ public static boolean equipped(ServerPlayer p,SpellType s){
+  return knows(p,s)&&slots(p).contains(s.key());
+ }
+ public static boolean toggle(ServerPlayer p,int index){
+  SpellType type=SpellType.fromIndex(index);
+  if(type==null||!knows(p,type))return false;
+  List<String> current=new ArrayList<>(slots(p));
+  if(current.contains(type.key())){
+   current.remove(type.key());
+  }else{
+   if(current.size()>=MAX_SLOTS){
+    p.displayClientMessage(Component.translatable("spell.buff_skill_spell.slots_full"),true);
+    return false;
+   }
+   current.add(type.key());
+  }
+  p.setAttached(SpellData.EQUIPPED,List.copyOf(current));
+  selected(p);
+  sync(p);return true;
  }
  public static int count(ServerPlayer p){
   int n=0;for(SpellType s:SpellType.values())if(knows(p,s))n++;return n;
  }
- public static float maximum(ServerPlayer p){return 100f+12f*count(p);}
- public static float mana(ServerPlayer p){return Math.max(0f,Math.min(maximum(p),p.getAttachedOrElse(SpellData.MANA,100f)));}
+ public static float maximum(ServerPlayer p){
+  float base=100f+12f*count(p);
+  // The World Splitter pact taxes maximum mana instead of maximum health.
+  return SacrifleManager.equipped(p,SacrifleType.WORLD_SPLITTER)?base*0.75f:base;
+ }
+ public static float mana(ServerPlayer p){
+  return Math.max(0f,Math.min(maximum(p),p.getAttachedOrElse(SpellData.MANA,100f)));
+ }
  public static boolean unlock(ServerPlayer p,SpellType s){
   if(knows(p,s))return false;
   float before=mana(p);
   Map<String,Boolean> map=new HashMap<>(p.getAttachedOrElse(SpellData.UNLOCKED,Map.of()));
   map.put(s.key(),true);p.setAttached(SpellData.UNLOCKED,Map.copyOf(map));
   p.setAttached(SpellData.MANA,Math.min(maximum(p),before+12f));
-  if(!s.passive()&&selected(p)==null)SELECTED.put(p.getUUID(),s.ordinal());
   sync(p);return true;
  }
  public static void clear(ServerPlayer p){SELECTED.remove(p.getUUID());}
  public static SpellType selected(ServerPlayer p){
   SpellType s=SpellType.fromIndex(SELECTED.getOrDefault(p.getUUID(),-1));
-  if(s!=null&&!s.passive()&&knows(p,s))return s;
-  for(SpellType choice:SpellType.values())if(!choice.passive()&&knows(p,choice)){
-   SELECTED.put(p.getUUID(),choice.ordinal());return choice;
+  if(s!=null&&!s.passive()&&equipped(p,s))return s;
+  for(SpellType candidate:SpellType.values())if(!candidate.passive()&&equipped(p,candidate)){
+   SELECTED.put(p.getUUID(),candidate.ordinal());return candidate;
   }
-  return null;
+  SELECTED.remove(p.getUUID());return null;
  }
  public static void next(ServerPlayer p){
   SpellType current=selected(p);int start=current==null?-1:current.ordinal();
   SpellType[] all=SpellType.values();
   for(int i=1;i<=all.length;i++){
    SpellType s=all[(start+i+all.length)%all.length];
-   if(!s.passive()&&knows(p,s)){
+   if(!s.passive()&&equipped(p,s)){
     SELECTED.put(p.getUUID(),s.ordinal());
     p.displayClientMessage(Component.translatable("spell.buff_skill_spell.selected",
       Component.translatable(s.nameKey())),true);
@@ -61,10 +108,14 @@ public final class ManaManager {
   if(p.tickCount%10==0)sync(p);
  }
  public static void sync(ServerPlayer p){
-  StringBuilder flags=new StringBuilder();
-  for(SpellType s:SpellType.values())flags.append(knows(p,s)?'1':'0');
+  StringBuilder known=new StringBuilder(),equipped=new StringBuilder();
+  for(SpellType s:SpellType.values()){
+   known.append(knows(p,s)?'1':'0');
+   equipped.append(equipped(p,s)?'1':'0');
+  }
   SpellType selected=selected(p);
   ServerPlayNetworking.send(p,new SpellStateS2CPayload(
-   flags.toString(),mana(p),maximum(p),selected==null?-1:selected.ordinal()));
+   known.toString(),equipped.toString(),mana(p),maximum(p),
+   selected==null?-1:selected.ordinal()));
  }
 }

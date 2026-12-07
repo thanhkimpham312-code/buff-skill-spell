@@ -48,11 +48,16 @@ public final class TimeStopManager {
   return Boolean.TRUE.equals(p.getAttachedOrElse(SacrifleData.OWNED,false));
  }
  public static boolean casting(ServerPlayer p){return CASTS.containsKey(p.getUUID());}
+ public static boolean activeCaster(ServerPlayer p){
+  if(!(p.level() instanceof ServerLevel level))return false;
+  Stop stop=STOPS.get(level.dimension());
+  return stop!=null&&stop.caster.equals(p.getUUID())&&level.getGameTime()<stop.endTick;
+ }
  public static void applyPenalty(ServerPlayer p){
   AttributeInstance hp=p.getAttribute(Attributes.MAX_HEALTH);
   if(hp==null)return;
   AttributeModifier previous=hp.getModifier(HP_MODIFIER);
-  if(!owns(p)){
+  if(!SacrifleManager.equipped(p,SacrifleType.TIME_STOP)){
    if(previous!=null)hp.removeModifier(HP_MODIFIER);
    return;
   }
@@ -64,8 +69,11 @@ public final class TimeStopManager {
  }
 
  public static void request(ServerPlayer p){
-  if(!owns(p)){tell(p,"sacrifle.buff_skill_spell.not_owned");return;}
-  if(!p.isAlive()||p.isSpectator()||casting(p)||frozen((ServerLevel)p.level(),p))return;
+  if(!SacrifleManager.equipped(p,SacrifleType.TIME_STOP)){
+   tell(p,"sacrifle.buff_skill_spell.not_owned");return;
+  }
+  if(!p.isAlive()||p.isSpectator()||casting(p)||SacrifleEngine.busy(p)
+     ||frozen((ServerLevel)p.level(),p))return;
   ServerLevel level=(ServerLevel)p.level();
   if(STOPS.containsKey(level.dimension())){
    tell(p,"sacrifle.buff_skill_spell.already_stopped");return;

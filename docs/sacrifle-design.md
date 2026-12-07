@@ -1,36 +1,34 @@
-# Sacrifle — v0.5.0
+# Sacrifile — v0.6.0
 
-## Cơ chế chung
+## Đã duyệt: Time Stop (1), World Splitter (2), Mirror World (6)
 
-Sacrifle mạnh vượt xa Skill và Spell, đi kèm **giảm máu tối đa ngay khi sở hữu**, niệm chú kéo dài không được di chuyển, cảnh báo nổi bật và hồi chiêu cực lâu.
+Chỉ **1 Sacrifile** được trang bị bằng menu **V**, bên cạnh **3 Spell** (kể cả Spell bị động). Sở hữu nhiều ấn chú không cho phép dùng cùng lúc.
 
-**Time Stop là Sacrifle đầu tiên đã được duyệt.** Sáu chiêu dưới đây chỉ là đề xuất; giá chỉ là gợi ý, chưa lập trình.
+### Cái giá phải trả đa dạng
 
-### 1. Time Stop — Đã triển khai bản đầu
+| Sacrifile | Cơ chế thử nghiệm | Giá thường trực khi trang bị | Giá khi thi triển |
+| --- | --- | --- | --- |
+| **Time Stop** | Dừng tick thực thể và phóng thể **10 giây** (không dừng redstone) | **−4 tim máu tối đa** | Niệm bất động 8 giây, yêu cầu đầy mana rồi tiêu hết; sau dùng Weakness II 20 giây; **30 phút** hồi chiêu |
+| **World Splitter** | Chém đòn năng lượng phạm vi 30 block, tối đa ~26 sát thương trước giáp | **−25% mana tối đa** | Niệm 5 giây, tiêu 250 điểm XP + 60% mana; **không hồi máu 30 giây** sau dùng; hồi **25 phút** |
+| **Mirror World** | 20 giây đấu trường giới hạn 8 block, chỉ hai đấu sĩ gây sát thương cho nhau | **Giảm 50% hiệu quả hồi máu** | Niệm 7 giây, tiêu 70% mana; Weakness II và Slowness II 30 giây sau khi kết thúc; hồi **20 phút** |
 
-- **Hiệu ứng:** dừng tick sinh vật, phóng thể và các thực thể khác trong **10 giây (200 tick)** cùng chiều không gian, người thi triển hoạt động bình thường. Người chơi khác bị giữ vị trí, ngăn các đòn đánh của thực thể bị đóng băng.
-- **Giá sức khỏe:** mất **8 HP = 4 tim tối đa khi đã học/đang sở hữu**; hiệu ứng này cộng/trừ với Buff tăng máu tối đa.
-- **Niệm chú:** **8 giây (160 tick)**, server ép đứng tại chỗ; niệm cần đầy mana.
-- **Tiêu hao:** toàn bộ mana khi dừng thời gian bắt đầu.
-- **Hồi chiêu:** **30 phút (36.000 tick)**, giữ qua chết và lần đăng nhập.
-- **Cảnh báo:** hạt phát sáng quy mô lớn và thông báo tới người chơi trong bán kính 48 block.
-- **Hậu quả:** Weakness II trong **20 giây** sau khi thời gian vận hành trở lại.
-- **Phím mặc định:** `K`. Có thể đổi trong Controls.
-- **Thử trong game:** `/give @s buff_skill_spell:time_stop_sigil`, chuột phải lên vật phẩm để học. Mỗi người chơi chỉ học một lần. Vật phẩm thử nghiệm này **chưa được đưa vào loot** vì chưa chốt cách mở khóa Sacrifle trong Survival.
+Thời gian niệm có hiệu ứng hạt và cảnh báo, người niệm bị cố định tại chỗ. Tất cả được xử lý ở phía máy chủ. Hồi chiêu và lựa chọn được lưu trên người chơi qua lần chết.
 
-**Giới hạn bản đầu:** Đây là hệ thống đóng băng tick **thực thể/phóng thể và khóa chuyển động người chơi khác**, chứ không phải tạm ngừng toàn bộ máy chủ Minecraft. Redstone, block ticks, thời tiết và thời gian ngày/đêm vẫn tiếp tục; các tương tác như đặt khối của người chơi bị đóng băng chưa được chặn hoàn toàn. Chưa kiểm thử trong trò chơi thực tế.
+### Giới hạn v0.6.0
 
-### 2–7. Đề xuất chưa duyệt
+Mirror World **chưa là một dimension riêng**: đó là đấu trường ánh sáng hình tròn ngay trong thế giới hiện tại, giới hạn khoảng cách và chỉ cho hai người trong trận gây sát thương cho nhau. Các tương tác khác chưa hoàn toàn bị cô lập. Time Stop không ngưng redstone/tick khối. World Splitter không phá khối. Cần kiểm thử trong game.
 
-| Sacrifle | Quyền năng | Giá riêng đề xuất |
-| --- | --- | --- |
-| 2. World Splitter | Một vết chém năng lượng lớn xuyên qua nhiều kẻ địch | −3 tim tối đa, mất khả năng hồi máu 30 giây sau dùng |
-| 3. Black Sun | Hắc nhật hút mọi kẻ địch vào tâm và gây sát thương liên tục | −5 tim tối đa, mù và giảm tốc 30 giây sau dùng |
-| 4. Absolute Judgment | Phán quyết một mục tiêu bằng một đòn cực mạnh, kể cả boss | −4 tim tối đa, mất 50% máu hiện tại sau dùng |
-| 5. Phoenix Pact | Hồi sinh một đồng đội đã chết | −5 tim tối đa, người thi triển còn 1 HP sau dùng |
-| 6. Mirror World | Giam đối thủ và người thi triển trong đấu trường riêng 20 giây | −4 tim tối đa, Weakness và Slowness sau khi thoát |
-| 7. Death March | Trở nên cực khó bị hạ gục trong 15 giây | −5 tim tối đa, sau dùng chỉ còn 1 HP |
+Ấn chú không xuất hiện trong loot Survival vì cách tìm Sacrifile chưa được chốt. Dùng `/give @s buff_skill_spell:time_stop_sigil`, `/give @s buff_skill_spell:world_splitter_sigil`, `/give @s buff_skill_spell:mirror_world_sigil` để thử.
 
-**Giá chung cho các đề xuất:** niệm bất động khoảng 7–15 giây, mana rất cao, hồi chiêu 20–60 phút và hào quang/cảnh báo dễ nhận thấy; mọi con số chờ người chơi duyệt.
+## Đề xuất Sacrifile mới — chưa thông qua, không có trong mã
 
-**Nguyên tắc an toàn đề xuất:** tổng phạt máu tối đa từ nhiều Sacrifle nên có ngưỡng sàn, ví dụ 4 tim, để người chơi không bị giảm máu tối đa về 0. Chưa lập trình vì mới có Time Stop.
+| # | Tên | Năng lực | Hy sinh độc đáo |
+| --- | --- | --- | --- |
+| **8** | Fate Reversal | Phản ngược sát thương nhận trong 8 giây | Đốt 5 cấp XP, không hồi máu 90 giây, phong ấn nửa thanh mana sau thi triển |
+| **9** | Hollow Crown | Vòng lưỡi kiếm ma lực tấn công tự động trong 15 giây | **Vũ khí đang cầm bị tiêu hủy** khi sức mạnh kết thúc |
+| **10** | Null Testament | Vô hiệu phép, đạn và hiệu ứng trong vùng lớn 12 giây | **Khóa ngẫu nhiên một ô Spell** trong 5 phút, mù 20 giây |
+| **11** | Blood Moon Pact | Đánh đổi để hút máu và tấn công mạnh trong 20 giây | **Mỗi giây bị mất 1 HP**, bất chấp giáp, tiêu hao hết thức ăn |
+| **12** | The Last Shelter | Dựng kết giới cứu đồng đội trong 15 giây | **Không thể dùng Skill 2 phút** sau đó, mất toàn bộ mana |
+| **13** | Abyss Exchange | Đảo vị trí các kẻ địch trong một khu vực | **Mất vĩnh viễn một món đồ ngẫu nhiên** trong hành trang |
+
+**Chưa duyệt** nghĩa là chưa triển khai các mục 8–13. Đây là các phương án để người chơi chọn hoặc sửa giá phải trả.

@@ -10,6 +10,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+import dev.thanhkimpham.bss.sacrifle.SacrifleEngine;
+import dev.thanhkimpham.bss.sacrifle.TimeStopManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -71,7 +73,8 @@ public final class SpellEngine {
     }
 
     public static void handle(ServerPlayer p,int action){
-        if(!p.isAlive()||p.isSpectator())return;
+        if(!p.isAlive()||p.isSpectator()||TimeStopManager.casting(p)
+          ||SacrifleEngine.busy(p))return;
         if(action==0){ManaManager.next(p);return;}
         if(action==2){doubleJump(p);return;}
         if(action==1)cast(p);
@@ -79,7 +82,7 @@ public final class SpellEngine {
 
     private static void doubleJump(ServerPlayer p){
         State s=state(p);
-        if(!ManaManager.knows(p,SpellType.DOUBLE_JUMP)||p.onGround()||s.usedDoubleJump
+        if(!ManaManager.equipped(p,SpellType.DOUBLE_JUMP)||p.onGround()||s.usedDoubleJump
                 ||p.isPassenger()||p.getAbilities().flying)return;
         if(!ManaManager.spend(p,SpellType.DOUBLE_JUMP.manaCost)){error(p,"spell.buff_skill_spell.no_mana");return;}
         s.usedDoubleJump=true;
@@ -95,7 +98,7 @@ public final class SpellEngine {
     public static void cast(ServerPlayer p){
         SpellType spell=ManaManager.selected(p);
         if(spell==null){error(p,"spell.buff_skill_spell.no_spell");return;}
-        if(!ManaManager.knows(p,spell)||spell.passive())return;
+        if(!ManaManager.equipped(p,spell)||spell.passive())return;
         if(spell==SpellType.DOUBLE_JUMP){
             error(p,"spell.buff_skill_spell.jump_hint");return;
         }
@@ -342,7 +345,7 @@ public final class SpellEngine {
 
     /** Called before damage. True means vanilla damage remains enabled. */
     public static boolean allowDamage(LivingEntity target,DamageSource source,float amount){
-        if(target instanceof ServerPlayer victim&&ManaManager.knows(victim,SpellType.UNDYING_WILL)
+        if(target instanceof ServerPlayer victim&&ManaManager.equipped(victim,SpellType.UNDYING_WILL)
                 &&amount>=victim.getHealth()&&amount>0){
             long now=victim.level().getGameTime();
             long last=victim.getAttachedOrElse(SpellData.UNDYING_LAST,-18000L);
@@ -372,7 +375,7 @@ public final class SpellEngine {
         if(source.getEntity() instanceof ServerPlayer attacker && attacker!=victim){
             State s=state(attacker);
             s.lastAttacked=victim;s.lastDamage=taken;s.lastAttackTick=attacker.tickCount;
-            if(ManaManager.knows(attacker,SpellType.BERSERKER)
+            if(ManaManager.equipped(attacker,SpellType.BERSERKER)
                     &&source.is(DamageTypes.PLAYER_ATTACK)){
                 s.berserkerCombo=attacker.tickCount-s.berserkerLast<=60
                         ?Math.min(5,s.berserkerCombo+1):1;
@@ -393,7 +396,7 @@ public final class SpellEngine {
     }
 
     public static float berserkerMultiplier(ServerPlayer player){
-        if(!ManaManager.knows(player,SpellType.BERSERKER))return 1f;
+        if(!ManaManager.equipped(player,SpellType.BERSERKER))return 1f;
         State s=STATES.get(player.getUUID());
         return s!=null&&player.tickCount-s.berserkerLast<=60
                 ?1f+0.04f*s.berserkerCombo:1f;

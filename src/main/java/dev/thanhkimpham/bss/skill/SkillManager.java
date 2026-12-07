@@ -4,6 +4,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import dev.thanhkimpham.bss.sacrifle.TimeStopManager;
+import dev.thanhkimpham.bss.sacrifle.SacrifleEngine;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
@@ -58,7 +60,8 @@ public final class SkillManager {
         CombatState state = state(player);
         long now = player.tickCount;
 
-        if (!player.isAlive() || player.isSpectator()) {
+        if (!player.isAlive() || player.isSpectator() || TimeStopManager.casting(player)
+                || SacrifleEngine.busy(player)) {
             state.guardExpires = -1;
             return;
         }

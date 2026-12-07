@@ -16,6 +16,7 @@ import net.minecraft.world.entity.LivingEntity;
 import dev.thanhkimpham.bss.buff.BuffManager;
 import dev.thanhkimpham.bss.buff.BuffType;
 import dev.thanhkimpham.bss.skill.SkillManager;
+import dev.thanhkimpham.bss.sacrifle.SacrifleManager;
 import dev.thanhkimpham.bss.spell.SpellEngine;
 
 @Mixin(LivingEntity.class)
@@ -23,7 +24,8 @@ public abstract class LivingEntityMixin {
     @ModifyVariable(method = "heal", at = @At("HEAD"), argsOnly = true, ordinal = 0)
     private float bss$healingEfficiency(float amount) {
         if ((Object) this instanceof ServerPlayer player) {
-            return amount * (1f + BuffManager.level(player, BuffType.HEALING_EFFICIENCY) * 0.04f);
+            return amount * (1f + BuffManager.level(player, BuffType.HEALING_EFFICIENCY) * 0.04f)
+                    * SacrifleManager.healingMultiplier(player);
         }
         return amount;
     }
