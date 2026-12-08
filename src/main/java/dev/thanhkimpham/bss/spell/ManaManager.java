@@ -125,6 +125,6 @@ public final class ManaManager {
   SpellType selected=selected(p);
   ServerPlayNetworking.send(p,new SpellStateS2CPayload(
    known.toString(),equipped,mana(p),maximum(p),
-   selected==null?-1:selected.ordinal()));
+   selected==null?-1:selected.ordinal(),SpellEngine.cooldowns(p)));
  }
 }

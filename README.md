@@ -1,51 +1,42 @@
-# Buff, Skill and Spell
+# Buff, Skill and Spell — 0.10.0
 
-**Minecraft Java 1.21.11 • Fabric • Java 21 — v0.9.0**
+**Minecraft Java 1.21.11 • Fabric API 0.141.7+1.21.11 • Fabric Loader >=0.20.1**
 
-## Hệ thống đã chốt
+## Đã chỉnh theo góp ý thực tế
 
-- **Aura** làm ở **mod riêng**, không có trong mod này.
-- **13 Buff** (menu `B`) và **5 Skill** (phím `1–5`).
-- **18 Spell**: 16 chủ động và 2 bị động. Tất cả cần sách để học, tối đa **3 Spell trang bị**, tính cả bị động. Menu **V**, dùng **6/7/8** cho 3 ô Spell; Double Jump dùng Space lần thứ hai khi ở trên không.
-- **5 Sacrifile**: Time Stop, World Splitter, Mirror World, Fate Reversal, Hollow Crown. Có thể học nhiều nhưng chỉ trang bị **1 Sacrifile** qua menu V và thi triển bằng **9**.
-- **Mana:** Khởi đầu 100 mana; mỗi Spell học được tăng +12 mana tối đa và +0,5 mana/giây hồi. Hồi cơ bản 1,6 mana/giây. Mức tiêu hao và hồi chiêu cụ thể do mod cân chỉnh.
-- **Loot sách trong rương công trình:** **70%** cơ hội xuất hiện 1 sách Spell và **50%** cơ hội độc lập xuất hiện 1 sách Sacrifile (trong số đúng 5 chiêu). Áp dụng cho rương sinh loot từ bảng `chests/*`; một rương có thể có cả hai, nhưng không phải mọi structure đều có rương.
-- **The Way:** Tạo đường **đá rộng 3 block**, kể cả giữa không trung, **tồn tại vĩnh viễn**. Có thể ghi đè địa hình/công trình, không bảo vệ tài sản (ngoại trừ bedrock, barrier và command block). **Hãy sao lưu thế giới trước khi sử dụng.**
+- **B**: mở bảng Buff kiểu giao diện thành tựu, có 13 nút nâng cấp, cấp độ 0–5, điểm XP hiện có và chi phí từng cấp.
+- **V**: mở bảng Spell/Sacrifile kiểu thành tựu, có 18 Spell, 5 Sacrifile, các nút Trang bị/Gỡ, hiển thị ba ô dùng Spell, chi phí mana và số giây hồi chiêu **từ máy chủ**.
+- **Mana**: thanh **xanh dương mảnh, không chữ** trên hotbar. Không hiện hướng dẫn trên HUD; thông tin mana và chiêu nằm ở bảng V.
+- **Creative > Ingredients**: hiển thị **18 sách Spell + 5 sách Sacrifile**, kể cả khi chưa nhặt sách từ loot.
+- **Block**: giữ **5** để giảm 60% sát thương từ phía trước; **mỗi đòn chặn tốn 1 điểm thức ăn** (nửa đùi gà); nếu thức ăn bằng 0 không thể Block. Hiện hiệu ứng phòng thủ và đỡ đòn. Không tự phản đòn (Parry mới tự phản đòn).
+- **Skill animation**: bổ sung động tác vung tay vanilla và hạt hiệu ứng khác nhau cho Dash, Backstep, Roll, Parry, Block. **Roll chưa có hoạt ảnh 3D lộn vòng riêng** (không dùng animation library). Phần này là hoạt ảnh phản hồi cơ bản, không phải animation nhân vật dạng GeckoLib.
+- **Spell**: bấm 6/7/8 chỉ thi triển Spell **đang trang bị đúng ô**, chưa học, ô trống hoặc bị động không gọi thi triển; hồi chiêu trong menu do server gửi về, giới hạn tối đa của một Spell hiện là 15 giây.
+- **Sách Spell 70% / sách Sacrifile 50%** mỗi rương loot phù hợp. Hai cơ hội độc lập.
+- **The Way** tạo đường đá vĩnh viễn rộng ba block, có thể ghi đè công trình.
+- **Time Stop** dừng world tick ngoại trừ caster. **Mirror World** có dimension riêng `buff_skill_spell:mirror_realm`.
 
-## Time Stop và Mirror World
+### Phím mặc định (có thể đổi trong Controls)
 
-**Time Stop** (Sacrifile 1) kéo dài **10 giây**. Mod thử nghiệm hủy world tick ở tất cả dimension, chặn chuyển động/tương tác của người chơi khác, và cho phép riêng người thi triển được tick. Mục tiêu là dừng cả redstone, block tick, thời tiết, sinh vật, phóng thể và thời gian thế giới. **Giới hạn:** Các hình ảnh/particle/hoạt ảnh thuần client và những xử lý độc lập do mod khác kích hoạt có thể vẫn chạy.
+| Phím | Chức năng |
+|---|---|
+| 1 | Dash — lướt |
+| 2 | Backstep — lùi |
+| 3 | Roll — né |
+| 4 | Parry — đỡ đúng nhịp tự phản đòn |
+| 5 (giữ) | Block — phòng thủ và hao thức ăn |
+| 6 / 7 / 8 | Thi triển ô Spell 1 / 2 / 3 |
+| 9 | Sacrifile đang trang bị |
+| B | Bảng nâng cấp Buff |
+| V | Bảng Spell/Sacrifile |
 
-**Mirror World** (Sacrifile 3 trong danh sách 5) giờ có dimension riêng `buff_skill_spell:mirror_realm`: đấu trường obsidian và ranh giới kính tím, cô lập sát thương trong 20 giây, đưa hai đấu sĩ về nơi xuất phát. Vị trí trở về được lưu để hỗ trợ hồi phục nếu người chơi đăng nhập lại sau sự cố. Cần **khởi động lại thế giới/máy chủ** để nhận dimension mới.
+**Lưu ý quan trọng:** 1–9 trùng phím hotbar vanilla. Mod không tự ghi đè điều khiển vanilla. Khi dùng phím 1–9, ô hotbar cũng có thể chuyển; để tránh, hãy đổi phím chọn hotbar trong Minecraft > Options > Controls > Key Binds. Điều khiển vẫn có thể tùy chỉnh.
 
-## Cái giá Sacrifile
+**Cách sử dụng:** Tìm sách trong rương (hoặc Creative > Ingredients), chuột phải để học. Nhấn V chọn từng Spell, trang bị tối đa ba phép, kể cả bị động. Nhấn 6/7/8 để dùng. Đối với 5 Sacrifile, chỉ trang bị một trong menu V, thi triển bằng phím 9.
 
-| Sacrifile | Giá phải trả |
-| --- | --- |
-| Time Stop | Trang bị: −4 tim tối đa; niệm 8 giây, cần đầy mana, tiêu hết mana; suy yếu 20 giây; hồi 30 phút |
-| World Splitter | Trang bị: −25% mana tối đa; 250 điểm XP, 60% mana; không hồi máu 30 giây; hồi 25 phút |
-| Mirror World | Trang bị: hồi máu −50%; niệm 7 giây, 70% mana; suy yếu/chậm 30 giây sau trận; hồi 20 phút |
-| Fate Reversal | 5 cấp XP, 75% mana; mất khả năng hồi máu và giảm 50% mana tối đa trong 90 giây; hồi 20 phút |
-| Hollow Crown | 80% mana, hiến tế một kiếm/rìu cầm tay chính khi bắt đầu; hồi 25 phút |
+**Chú ý:** Một số Spell (ví dụ Gravity Shift hoặc Echo) yêu cầu có mục tiêu/trạng thái phù hợp; không hiệu ứng khi điều kiện không thỏa là có chủ đích, phải đọc thông báo ở action bar.
 
-## Thử nghiệm
+## Tải & kiểm tra
 
-Bạn có thể tìm sách trong rương công trình hoặc dùng:
+Trên [GitHub Actions](https://github.com/thanhkimpham312-code/buff-skill-spell/actions) chọn workflow **Build Fabric JAR** mới nhất có dấu thành công, tải artifact `buff-skill-spell-0.10.0`, giải nén và thay file JAR trong `.minecraft/mods`. Cài mod ở cả client và server khi multiplayer.
 
-```mcfunction
-/give @s buff_skill_spell:time_stop_sigil
-/give @s buff_skill_spell:world_splitter_sigil
-/give @s buff_skill_spell:mirror_world_sigil
-/give @s buff_skill_spell:fate_reversal_sigil
-/give @s buff_skill_spell:hollow_crown_sigil
-```
-
-Chuột phải vào sách để học, V để chọn trang bị, 9 để kích hoạt.
-
-**Chưa thử gameplay trong Minecraft thực tế.** Build CI chỉ chứng minh Java biên dịch và JAR đóng gói, không bảo đảm dimension và mọi Mixin chạy an toàn khi chơi. **Sao lưu world trước khi cập nhật và sử dụng The Way**; cần restart game/server khi thêm dimension.
-
-Tài liệu: [Spell](docs/spell-design.md), [Sacrifile](docs/sacrifle-design.md).
-
-## Build
-
-Mở [GitHub Actions](https://github.com/thanhkimpham312-code/buff-skill-spell/actions), chọn build thành công, tải artifact `buff-skill-spell-0.9.0`, giải nén JAR và thay JAR cũ trong `.minecraft/mods`. Cần Fabric Loader/Fabric API đúng Minecraft 1.21.11. Các phím 1–9 vẫn có thể trùng lựa chọn ô hotbar; đổi trong Controls nếu cần.
+Cần **sao lưu thế giới** trước cập nhật vì The Way có thể thay thế khối và Mirror World có dimension riêng. Build và dedicated-server smoke không thay thế kiểm thử người chơi/màn hình GUI. Các lỗi cần thử trực tiếp: mở B/V, kích hoạt đủ 3 ô Spell, Block trước mob, kích hoạt Sacrifile 9 và hoạt ảnh.

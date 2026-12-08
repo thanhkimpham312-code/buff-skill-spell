@@ -62,6 +62,16 @@ public final class SpellEngine {
         long linkUntil;
     }
     private static State state(ServerPlayer p){return STATES.computeIfAbsent(p.getUUID(),u->new State());}
+    /** One remaining cooldown per spell in whole seconds, from the server. */
+    public static String cooldowns(ServerPlayer p){
+        State s=STATES.get(p.getUUID());
+        java.util.StringJoiner out=new java.util.StringJoiner(",");
+        for(SpellType type:SpellType.values()){
+            long expires=s==null?0:s.cooldowns[type.ordinal()];
+            out.add(Long.toString(Math.max(0,(expires-p.tickCount+19)/20)));
+        }
+        return out.toString();
+    }
     public static void clear(ServerPlayer p){
         State state=STATES.remove(p.getUUID());
         if(state!=null)for(FrozenShot shot:state.frozenShots){
@@ -120,7 +130,8 @@ public final class SpellEngine {
         boolean secondPortal=spell==SpellType.SPACE_STITCH&&s.portalStart!=null&&s.portalEnd==null;
         boolean releaseMomentum=spell==SpellType.MOMENTUM_BANK&&s.momentumUntil>now;
         if(!secondPortal&&!releaseMomentum&&now<s.cooldowns[spell.ordinal()]){
-            error(p,"spell.buff_skill_spell.cooldown");return;
+            p.displayClientMessage(Component.translatable("spell.buff_skill_spell.cooldown_seconds",
+                Math.max(1,(s.cooldowns[spell.ordinal()]-now+19)/20)),true);return;
         }
         int cost=(secondPortal||releaseMomentum)?0:spell.manaCost;
         if(ManaManager.mana(p)<cost){error(p,"spell.buff_skill_spell.no_mana");return;}

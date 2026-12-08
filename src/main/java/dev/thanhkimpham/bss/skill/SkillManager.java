@@ -34,12 +34,14 @@ public final class SkillManager {
     private static final int AUTO_COUNTER_DELAY = 3;
     private static final double AUTO_COUNTER_RANGE_SQ = 16.0;
     private static final int GUARD_PACKET_TIMEOUT = 12;
+    private static final int BLOCK_HUNGER_COST = 1; // half of one drumstick per blocked hit
 
     private static final class CombatState {
         final long[] cooldownEnds = new long[4];
         long parryExpires = -1;
         long dodgeExpires = -1;
         long guardExpires = -1;
+        long lastGuardVisual = -1;
         LivingEntity automaticCounterTarget;
         long automaticCounterAt = -1;
         boolean executingCounter;
@@ -68,7 +70,16 @@ public final class SkillManager {
 
         // Client sends release and a heartbeat every few ticks while 5 is held.
         if (action == SkillAction.BLOCK) {
-            state.guardExpires = pressed ? now + GUARD_PACKET_TIMEOUT : -1;
+            boolean wasGuarding = now <= state.guardExpires;
+            boolean canBlock = pressed && player.getFoodData().getFoodLevel() >= BLOCK_HUNGER_COST;
+            state.guardExpires = canBlock ? now + GUARD_PACKET_TIMEOUT : -1;
+            if (canBlock && !wasGuarding) {
+                player.swing(InteractionHand.OFF_HAND, true);
+                player.displayClientMessage(Component.translatable("skill.buff_skill_spell.block"), true);
+                guardEffects(player, true);
+            } else if (pressed && !canBlock && wasGuarding) {
+                player.displayClientMessage(Component.translatable("skill.buff_skill_spell.no_food"), true);
+            }
             return;
         }
 
@@ -106,9 +117,40 @@ public final class SkillManager {
             default -> { return; }
         }
 
+        skillEffects(player, action);
         player.displayClientMessage(Component.translatable("skill.buff_skill_spell." + action.name().toLowerCase()), true);
     }
 
+    private static void skillEffects(ServerPlayer player, SkillAction action) {
+        if (!(player.level() instanceof ServerLevel level)) return;
+        // Networked arm swing and visible particles; no extra animation library.
+        player.swing(action == SkillAction.PARRY ? InteractionHand.OFF_HAND :
+            InteractionHand.MAIN_HAND, true);
+        double x=player.getX(), y=player.getY()+0.8, z=player.getZ();
+        switch(action){
+            case DASH -> {
+                level.sendParticles(ParticleTypes.CLOUD,x,y,z,25,0.35,0.6,0.35,0.10);
+                level.sendParticles(ParticleTypes.END_ROD,x,y,z,12,0.35,0.5,0.35,0.15);
+            }
+            case BACKSTEP -> level.sendParticles(ParticleTypes.POOF,x,y-0.3,z,
+                30,0.45,0.2,0.45,0.08);
+            case ROLL -> {
+                level.sendParticles(ParticleTypes.SWEEP_ATTACK,x,y-0.4,z,
+                    7,0.45,0.25,0.45,0.02);
+                level.sendParticles(ParticleTypes.CLOUD,x,y-0.5,z,
+                    35,0.6,0.2,0.6,0.06);
+            }
+            case PARRY -> level.sendParticles(ParticleTypes.CRIT,x,y,z,
+                25,0.4,0.4,0.4,0.15);
+            default -> {}
+        }
+    }
+    private static void guardEffects(ServerPlayer player, boolean raised) {
+        if (!(player.level() instanceof ServerLevel level))return;
+        level.sendParticles(raised?ParticleTypes.ENCHANT:ParticleTypes.CRIT,
+            player.getX(),player.getY()+1.0,player.getZ(),
+            raised?15:18,0.5,0.6,0.5,0.05);
+    }
     private static void impulse(ServerPlayer player, double speed, boolean reverse) {
         double radians = Math.toRadians(player.getYRot());
         double sign = reverse ? -1.0 : 1.0;
@@ -161,9 +203,23 @@ public final class SkillManager {
 
     /** Only damage from the front while actively holding Block is mitigated. */
     public static float guardMultiplier(ServerPlayer victim, DamageSource source) {
-        CombatState state = STATES.get(victim.getUUID());
-        return state != null && victim.tickCount <= state.guardExpires
-                && facesSource(victim, source) ? 0.4f : 1.0f;
+        CombatState state=STATES.get(victim.getUUID());
+        if(state==null||victim.tickCount>state.guardExpires
+            ||!facesSource(victim,source))return 1f;
+        int food=victim.getFoodData().getFoodLevel();
+        if(food<BLOCK_HUNGER_COST){
+            state.guardExpires=-1;
+            victim.displayClientMessage(Component.translatable("skill.buff_skill_spell.no_food"),true);
+            return 1f;
+        }
+        // Each mitigated hit consumes one hunger point, server-authoritatively.
+        victim.getFoodData().setFoodLevel(food-BLOCK_HUNGER_COST);
+        if(state.lastGuardVisual!=victim.tickCount){
+            state.lastGuardVisual=victim.tickCount;
+            guardEffects(victim,false);
+        }
+        victim.displayClientMessage(Component.translatable("skill.buff_skill_spell.block_hit"),true);
+        return 0.4f;
     }
 
     /**
@@ -203,7 +259,11 @@ public final class SkillManager {
 
     private static boolean facesSource(ServerPlayer defender, DamageSource source) {
         Vec3 sourcePosition = source.getSourcePosition();
-        if (sourcePosition == null) return false;
+        if(sourcePosition==null&&source.getEntity()!=null)
+            sourcePosition=source.getEntity().position();
+        if(sourcePosition==null&&source.getDirectEntity()!=null)
+            sourcePosition=source.getDirectEntity().position();
+        if(sourcePosition==null)return false;
 
         Vec3 towards = sourcePosition.subtract(defender.position());
         double lengthSq = towards.x * towards.x + towards.z * towards.z;

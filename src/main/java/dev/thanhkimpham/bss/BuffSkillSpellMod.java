@@ -11,6 +11,7 @@ import net.minecraft.world.damagesource.DamageTypes;
 import dev.thanhkimpham.bss.buff.*;
 import dev.thanhkimpham.bss.network.*;
 import dev.thanhkimpham.bss.skill.SkillManager;
+import dev.thanhkimpham.bss.creative.CreativeBooks;
 import dev.thanhkimpham.bss.spell.*;
 import dev.thanhkimpham.bss.sacrifle.*;
 
@@ -41,6 +42,7 @@ public final class BuffSkillSpellMod implements ModInitializer {
         TimeStopSigil.register();
         SacrifleSigils.register();
         SacrifleBooks.register();
+        CreativeBooks.register();
 
         PayloadTypeRegistry.playC2S().register(UpgradeBuffC2SPayload.ID, UpgradeBuffC2SPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(BuffStateS2CPayload.ID, BuffStateS2CPayload.CODEC);

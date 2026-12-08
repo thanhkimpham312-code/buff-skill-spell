@@ -49,3 +49,7 @@
 - Chưa kiểm thử gameplay thực tế trong Minecraft. Tất cả thông số là cân bằng thử nghiệm để điều chỉnh sau.
 
 Các chi phí trên dành cho thi triển chủ động, Spell bị động không cần phím kích hoạt.
+
+## Giao diện và hồi chiêu v0.10.0
+
+Bảng V kiểu thành tựu hiển thị 18 Spell/5 Sacrifile, 3 ô Spell và 1 ô Sacrifile; Spell bị động tính trong ba ô. Phím 6/7/8 chỉ gửi yêu cầu khi ô có Spell chủ động, còn Spell chưa trang bị thì không thể dùng. Hồi chiêu hiển thị bằng số giây còn lại do server xác nhận (không dùng đồng hồ client). Mana HUD xanh dương không có dòng chữ.

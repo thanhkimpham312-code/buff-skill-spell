@@ -19,3 +19,7 @@ Skill hiện có: **Dash, Parry, Backstep, Roll, Block**, không có Riposte, Gu
 - **Roll 0.3.2 có chuyển động né và hiệu ứng bụi, chưa có mô hình hoạt ảnh xoay người đầy đủ.** Không được báo là có animation lăn 3D.
 - Không có hệ stamina, Aura, Skill tree hoặc cơ chế học Skill: chưa được người chơi yêu cầu.
 - Cân bằng chỉ là giá trị kỹ thuật mặc định có thể điều chỉnh sau kiểm thử trong game.
+
+## Bản v0.10.0
+
+Phím 1 Dash, 2 Backstep, 3 Roll, 4 Parry, giữ 5 Block; 6–8 Spell, 9 Sacrifile; B Buff, V Spell. Khi giữ Block, mỗi đòn từ phía trước được giảm 60% và tiêu hao 1 điểm thức ăn. Hết thức ăn không thể Block. Có vung tay/hạt hiệu ứng Skill nhưng chưa có animation lăn 3D. Phím mặc định xung đột chọn hotbar, hãy đổi trong Controls.
