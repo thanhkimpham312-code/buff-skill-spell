@@ -72,7 +72,7 @@ public final class SkillManager {
         long now = player.tickCount;
 
         if (!player.isAlive() || player.isSpectator() || TimeStopManager.casting(player)
-                || SacrifleEngine.channeling(player)) {
+                || SacrifleEngine.channeling(player) || StunManager.stunned(player)) {
             state.guardExpires = -1;
             return;
         }
@@ -220,7 +220,6 @@ public final class SkillManager {
 
     /** Block exactly one incoming frontal hit and charge one hunger point. */
     private static boolean blockHit(ServerPlayer victim, DamageSource source, CombatState state) {
-        CombatState state=STATES.get(victim.getUUID());
         if(state==null||victim.tickCount>state.guardExpires
             ||!facesSource(victim,source))return false;
         int food=victim.getFoodData().getFoodLevel();

@@ -3,6 +3,7 @@ package dev.thanhkimpham.bss.client;
 import dev.thanhkimpham.bss.network.SacrifleEquipC2SPayload;
 import dev.thanhkimpham.bss.network.SpellEquipC2SPayload;
 import dev.thanhkimpham.bss.sacrifle.SacrifleType;
+import dev.thanhkimpham.bss.sacrifle.SacrifleSigils;
 import dev.thanhkimpham.bss.spell.SpellType;
 import dev.thanhkimpham.bss.spell.SpellBooks;
 import net.minecraft.world.item.ItemStack;

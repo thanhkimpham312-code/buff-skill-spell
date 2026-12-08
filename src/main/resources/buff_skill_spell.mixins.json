@@ -5,7 +5,8 @@
   "mixins": [
     "LivingEntityMixin",
     "ServerLevelMixin",
-    "TimeStopPacketMixin"
+    "TimeStopPacketMixin",
+    "MobStunMixin"
   ],
   "injectors": {
     "defaultRequire": 1
