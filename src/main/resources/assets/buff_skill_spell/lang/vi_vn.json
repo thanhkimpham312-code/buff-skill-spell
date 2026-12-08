@@ -153,5 +153,6 @@
   "buff.info.buff_skill_spell.precision": "Tăng sát thương chí mạng",
   "buff.info.buff_skill_spell.lifesteal": "Hút máu khi tấn công",
   "buff.info.buff_skill_spell.resistance": "Giảm thời gian hiệu ứng xấu",
-  "gui.buff_skill_spell.mana_balance": "MANA %s / %s"
+  "gui.buff_skill_spell.mana_balance": "MANA %s / %s",
+  "itemGroup.buff_skill_spell.arcane_books": "Sách Spell & Sacrifile"
 }
