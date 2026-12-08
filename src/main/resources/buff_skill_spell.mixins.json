@@ -6,13 +6,15 @@
     "LivingEntityMixin",
     "ServerLevelMixin",
     "TimeStopPacketMixin",
-    "MobStunMixin"
+    "MobStunMixin",
+    "PlayerRollPoseMixin"
   ],
   "injectors": {
     "defaultRequire": 1
   },
   "client": [
     "AvatarMotionMixin",
-    "HumanoidGuardMixin"
+    "HumanoidGuardMixin",
+    "ClientRollPoseMixin"
   ]
 }

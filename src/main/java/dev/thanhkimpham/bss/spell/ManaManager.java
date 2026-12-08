@@ -116,7 +116,7 @@ public final class ManaManager {
   if(!p.isAlive())return;
   float max=maximum(p),now=mana(p);
   if(now<max){
-   float regen=(float)(1.6d*Math.pow(1.5d,count(p))/20d);
+   float regen=(float)(5.0d*Math.pow(1.5d,count(p))/20d);
    p.setAttached(SpellData.MANA,Math.min(max,now+regen));
   }
   if(p.tickCount%10==0)sync(p);

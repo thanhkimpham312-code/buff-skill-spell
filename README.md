@@ -1,6 +1,13 @@
-# Buff, Skill and Spell — v0.12.0
+# Buff, Skill and Spell — v0.12.1
 
 Minecraft Java **1.21.11**, Fabric Loader **0.20.1+**, Fabric API tương ứng, Java **21+**.
+
+## Điều chỉnh v0.12.1
+
+- **Roll (phím 3):** trong 0,5 giây lăn, hitbox người chơi thực sự hạ xuống tư thế bò/bơi (**cao khoảng 0,6 block** thay vì 1,8 block), được xác nhận phía server và đồng bộ client. Cơ chế né sát thương 0,45 giây và hoạt ảnh 360° vẫn giữ.
+- **Dash (phím 1):** lực lướt tăng từ 1,24 lên **1,86** (×1,5); khoảng cách thực tế vẫn chịu va chạm và ma sát. Hồi chiêu 1 giây như trước.
+- **Mana:** hồi cơ bản **5 mana/giây khi chưa học Spell**, tăng ×1,5 theo mỗi Spell đã học. Giữ mana tối đa cơ bản 100 và công thức nhân đôi khi học phép.
+- Hai Mixin Roll tách server/client để người chơi khác và chính người lăn có hitbox giảm đúng thời gian. Cần kiểm thử trực tiếp góc nhìn thứ nhất/thứ ba, multiplayer và trần thấp trước khi coi là hoàn tất gameplay.
 
 ## Điều chỉnh v0.12.0 theo phản hồi khi chơi
 
@@ -10,7 +17,7 @@ Minecraft Java **1.21.11**, Fabric Loader **0.20.1+**, Fabric API tương ứng,
 - **Dash, Backstep, Roll và Parry:** đều có hồi chiêu đúng **1 giây (20 tick)**. **Block không có hồi chiêu**.
 - **Roll:** hiệu ứng lộn người 360 độ trong 0,5 giây được đổi chiều quay **về phía trước** thay vì xoay ra sau, quan sát được khi bấm F5. Đây là animation góc nhìn thứ ba, không làm xoay camera góc nhìn thứ nhất.
 - **The Way:** tạo đường đá ba block rộng dưới chân, kể cả giữa không trung. Mỗi khối thực sự **được chuyển thành đá tiêu 1 mana**, khối đã là đá không mất mana. Xây ở tầng dưới va chạm bàn chân nên không tự nhốt người khi nhảy. Nhấn phím Spell thêm lần nữa để tắt. Đường đá vĩnh viễn, không bảo vệ công trình, kể cả bedrock.
-- **Mana:** bắt đầu 100 mana và hồi 1,6 mana/giây. **Mỗi Spell đã học** (kể cả bị động) nhân đôi **mana tối đa (×2)** và nhân 1,5 lần **tốc độ hồi (×1,5)**. Học 18 Spell có thể đạt 26.214.400 mana tối đa trước khi trừ giá Sacrifile. Hiển thị rút gọn trong menu để không tràn chữ; HUD chỉ có thanh xanh mảnh.
+- **Mana (tại v0.12.0):** bắt đầu 100 mana và hồi 1,6 mana/giây; **v0.12.1 đã tăng lên 5 mana/giây**. **Mỗi Spell đã học** (kể cả bị động) nhân đôi **mana tối đa (×2)** và nhân 1,5 lần **tốc độ hồi (×1,5)**. Học 18 Spell có thể đạt 26.214.400 mana tối đa trước khi trừ giá Sacrifile. Hiển thị rút gọn trong menu để không tràn chữ; HUD chỉ có thanh xanh mảnh.
 - **5 sách Sacrifile** (Time Stop, World Splitter, Mirror World, Fate Reversal, Hollow Crown) có **texture pixel-art riêng 32×32**, nằm trong Creative, loot của cấu trúc và menu V. Item ID `*_sigil` cũ giữ nguyên nhằm bảo toàn thế giới.
 - **Loot:** 70% cơ hội có sách Spell và 50% cơ hội có sách Sacrifile trong những rương có loot table phù hợp.
 
@@ -32,7 +39,7 @@ Giới hạn: **13 Buff, 5 Skill, 18 Spell, đúng 5 Sacrifile**. Trang bị t�
 
 ## Cài đặt và xác minh file an toàn
 
-Xem [hướng dẫn tải và xác minh](docs/download-safety.md). Vào [GitHub Actions](https://github.com/thanhkimpham312-code/buff-skill-spell/actions), tải artifact **`buff-skill-spell-0.12.0`** từ workflow **Build Fabric JAR** thành công. Giải nén ZIP, kiểm tra ClamAV và SHA256 đi kèm, rồi thay JAR cũ trong `mods` của Minecraft/Fabric.
+Xem [hướng dẫn tải và xác minh](docs/download-safety.md). Vào [GitHub Actions](https://github.com/thanhkimpham312-code/buff-skill-spell/actions), tải artifact **`buff-skill-spell-0.12.1`** từ workflow **Build Fabric JAR** thành công. Giải nén ZIP, kiểm tra ClamAV và SHA256 đi kèm, rồi thay JAR cũ trong `mods` của Minecraft/Fabric.
 
 **Sao lưu thế giới trước khi thử The Way**: phép có thể thay cả địa hình/bedrock và không có chế độ hoàn tác.
 

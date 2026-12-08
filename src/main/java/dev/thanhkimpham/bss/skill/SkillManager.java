@@ -16,6 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.Vec3;
 
@@ -37,12 +38,14 @@ public final class SkillManager {
     private static final int AUTO_COUNTER_DELAY = 3;
     private static final double AUTO_COUNTER_RANGE_SQ = 16.0;
     private static final int GUARD_PACKET_TIMEOUT = 12;
+    private static final int ROLL_HITBOX_TICKS = 10; // Matches the 0.5s forward-roll animation.
     private static final int BLOCK_HUNGER_COST = 1; // half of one drumstick per blocked hit
 
     private static final class CombatState {
         final long[] cooldownEnds = new long[4];
         long parryExpires = -1;
         long dodgeExpires = -1;
+        long rollExpires = -1;
         long guardExpires = -1;
         long lastGuardVisual = -1;
         LivingEntity automaticCounterTarget;
@@ -62,6 +65,12 @@ public final class SkillManager {
     public static void clear(ServerPlayer player) {
         CombatState state=STATES.remove(player.getUUID());
         if(state!=null&&state.guardExpires>=0)animate(player,4,false);
+    }
+
+    /** The server decides when the player uses the lowered, real collision box. */
+    public static boolean rolling(ServerPlayer player) {
+        CombatState state = STATES.get(player.getUUID());
+        return state != null && player.isAlive() && player.tickCount <= state.rollExpires;
     }
 
     public static void handle(ServerPlayer player, int actionId, boolean pressed) {
@@ -111,7 +120,7 @@ public final class SkillManager {
 
         switch (action) {
             case DASH -> {
-                impulse(player, 1.24, false);
+                impulse(player, 1.24 * 1.5, false);
                 // Phantom Step: very short dodge after dashing.
                 state.dodgeExpires = now + 5;
             }
@@ -123,6 +132,11 @@ public final class SkillManager {
             }
             case BACKSTEP -> impulse(player, 0.83, true);
             case ROLL -> {
+                state.rollExpires = now + ROLL_HITBOX_TICKS - 1;
+                // The swimming/crawling pose is 0.6 blocks high instead of the
+                // standing player's 1.8. setPose updates collision immediately;
+                // PlayerRollPoseMixin keeps the pose for the rest of the roll.
+                player.setPose(Pose.SWIMMING);
                 animate(player,3,true);
                 impulse(player, 1.02, false);
                 state.dodgeExpires = now + 9;

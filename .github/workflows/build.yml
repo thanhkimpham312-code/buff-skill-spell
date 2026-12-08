@@ -50,6 +50,8 @@ jobs:
           unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/client/BuffScreen.class'
           unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/skill/SkillManager.class'
           unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/skill/StunManager.class'
+          unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/mixin/PlayerRollPoseMixin.class'
+          unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/mixin/ClientRollPoseMixin.class'
           unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/mixin/AvatarMotionMixin.class'
           unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/mixin/HumanoidGuardMixin.class'
           unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/network/SkillMotionS2CPayload.class'
@@ -103,7 +105,7 @@ jobs:
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: buff-skill-spell-0.12.0
+          name: buff-skill-spell-0.12.1
           path: build/distributable/
           if-no-files-found: error
           retention-days: 30
