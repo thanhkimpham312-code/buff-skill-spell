@@ -20,9 +20,10 @@ public final class SacrifleClient {
     owned=payload.owned();equipped=payload.equipped();
     if(ctx.client().screen instanceof SpellLoadoutScreen menu)menu.refresh();
    }));
-  KeyMapping key=KeyBindingHelper.registerKeyBinding(new KeyMapping(
+  KeyMapping key=BuffSkillSpellClient.trackAbilityKey(
+   KeyBindingHelper.registerKeyBinding(new KeyMapping(
    "key.buff_skill_spell.time_stop",InputConstants.Type.KEYSYM,InputConstants.KEY_9,
-   BuffSkillSpellClient.CATEGORY));
+   BuffSkillSpellClient.CATEGORY)));
   ClientTickEvents.END_CLIENT_TICK.register(client->{
    if(client.player==null){owned="";equipped=-1;return;}
    if(client.screen!=null||!ClientPlayNetworking.canSend(TimeStopC2SPayload.ID))return;

@@ -29,7 +29,7 @@
 | B | Bảng nâng cấp Buff |
 | V | Bảng Spell/Sacrifile |
 
-**Lưu ý quan trọng:** 1–9 trùng phím hotbar vanilla. Mod không tự ghi đè điều khiển vanilla. Khi dùng phím 1–9, ô hotbar cũng có thể chuyển; để tránh, hãy đổi phím chọn hotbar trong Minecraft > Options > Controls > Key Binds. Điều khiển vẫn có thể tùy chỉnh.
+**Xử lý xung đột hotbar:** Khi đang trong game, nếu phím Skill/Spell trùng với phím hotbar vanilla, mod ưu tiên năng lực và bỏ thao tác chọn ô hotbar. Việc gán phím mới trong Controls vẫn được tôn trọng; có thể đổi phím hotbar nếu muốn sử dụng chúng trực tiếp.
 
 **Cách sử dụng:** Tìm sách trong rương (hoặc Creative > Ingredients), chuột phải để học. Nhấn V chọn từng Spell, trang bị tối đa ba phép, kể cả bị động. Nhấn 6/7/8 để dùng. Đối với 5 Sacrifile, chỉ trang bị một trong menu V, thi triển bằng phím 9.
 

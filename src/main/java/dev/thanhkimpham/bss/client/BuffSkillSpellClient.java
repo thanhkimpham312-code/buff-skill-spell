@@ -17,6 +17,7 @@ public final class BuffSkillSpellClient implements ClientModInitializer {
  public static final KeyMapping.Category CATEGORY=KeyMapping.Category.register(
      Identifier.fromNamespaceAndPath(BuffSkillSpellMod.MOD_ID,"general"));
  // Movement first, defense second, Spell slots 6-8 and Sacrifile 9.
+ private static final java.util.List<KeyMapping> ABILITY_KEYS=new java.util.ArrayList<>();
  private static final KeyMapping DASH=key("dash",InputConstants.KEY_1);
  private static final KeyMapping BACKSTEP=key("backstep",InputConstants.KEY_2);
  private static final KeyMapping ROLL=key("roll",InputConstants.KEY_3);
@@ -26,14 +27,31 @@ public final class BuffSkillSpellClient implements ClientModInitializer {
  private boolean sentBlockHold;
  private int blockHeartbeat;
  private static KeyMapping key(String id,int binding){
-  return KeyBindingHelper.registerKeyBinding(new KeyMapping(
+  KeyMapping mapping=KeyBindingHelper.registerKeyBinding(new KeyMapping(
       "key.buff_skill_spell."+id,InputConstants.Type.KEYSYM,binding,CATEGORY));
+  ABILITY_KEYS.add(mapping);
+  return mapping;
+ }
+ public static KeyMapping trackAbilityKey(KeyMapping mapping){
+  ABILITY_KEYS.add(mapping);return mapping;
  }
  private static void press(KeyMapping key,SkillAction action){
   while(key.consumeClick())
    ClientPlayNetworking.send(new SkillActionC2SPayload(action.ordinal(),true));
  }
  @Override public void onInitializeClient(){
+  // The user explicitly binds abilities to 1-9. Consume vanilla hotbar
+  // click events for conflicts BEFORE Minecraft processes hotbar selection.
+  // KeyMapping.same respects the user's saved Controls remapping.
+  ClientTickEvents.START_CLIENT_TICK.register(client->{
+   if(client.player==null||client.screen!=null)return;
+   for(KeyMapping vanilla:client.options.keyHotbarSlots){
+    boolean abilityDown=false;
+    for(KeyMapping ability:ABILITY_KEYS)
+     if(ability.same(vanilla)&&ability.isDown()){abilityDown=true;break;}
+    if(abilityDown)while(vanilla.consumeClick()){}
+   }
+  });
   SpellHudClient.register();
   SacrifleClient.register();
   BuffScreen.clearState();

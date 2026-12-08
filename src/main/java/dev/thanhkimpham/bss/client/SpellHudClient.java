@@ -24,8 +24,9 @@ public final class SpellHudClient {
  private static final KeyMapping SLOT2=register("spell_slot_2",InputConstants.KEY_7);
  private static final KeyMapping SLOT3=register("spell_slot_3",InputConstants.KEY_8);
  private static KeyMapping register(String id,int key){
-  return KeyBindingHelper.registerKeyBinding(new KeyMapping("key.buff_skill_spell."+id,
-     InputConstants.Type.KEYSYM,key,BuffSkillSpellClient.CATEGORY));
+  return BuffSkillSpellClient.trackAbilityKey(KeyBindingHelper.registerKeyBinding(
+     new KeyMapping("key.buff_skill_spell."+id,
+     InputConstants.Type.KEYSYM,key,BuffSkillSpellClient.CATEGORY)));
  }
  private static String[] equippedKeys(){return equipped.isEmpty()?new String[0]:equipped.split(",");}
  public static boolean knows(int idx){return idx>=0&&idx<known.length()&&known.charAt(idx)=='1';}
