@@ -54,9 +54,9 @@ jobs:
               });
           }
           '''
-          assert '        SpellHudClient.register();' in java
-          java=java.replace('        SpellHudClient.register();',
-                            insertion+'\n        SpellHudClient.register();')
+          assert '  SpellHudClient.register();' in java
+          java=java.replace('  SpellHudClient.register();',
+                            insertion+'\n  SpellHudClient.register();')
           source.write_text(java)
           PY
       - name: Start Minecraft client and verify asset renderer initialization
