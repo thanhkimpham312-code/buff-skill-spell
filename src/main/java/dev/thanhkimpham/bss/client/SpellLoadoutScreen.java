@@ -149,8 +149,14 @@ public final class SpellLoadoutScreen extends Screen {
         // Icons are drawn AFTER buttons, so their clickable surfaces stay visible.
         for(int i=0;i<count();i++){
             int px=gridX()+(i%4)*(c+gap),py=gridY()+(i/4)*(c+4);
-            Item item=sacrifles?SacrifleSigils.book(SacrifleType.values()[i]):
-                 SpellBooks.book(SpellType.values()[i]);
+            // All five Sacrifles get recognizable, individual menu icons.
+            Item item=sacrifles?switch(SacrifleType.values()[i]){
+                case TIME_STOP -> Items.CLOCK;
+                case WORLD_SPLITTER -> Items.NETHERITE_SWORD;
+                case MIRROR_WORLD -> Items.ENDER_EYE;
+                case FATE_REVERSAL -> Items.TOTEM_OF_UNDYING;
+                case HOLLOW_CROWN -> Items.NETHER_STAR;
+            }:SpellBooks.book(SpellType.values()[i]);
             if(item!=null)g.renderItem(new ItemStack(item),px+(c-16)/2,py+(c-16)/2-2);
         }
     }
