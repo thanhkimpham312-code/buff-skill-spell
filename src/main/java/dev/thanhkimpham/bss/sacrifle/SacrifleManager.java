@@ -59,6 +59,8 @@ public final class SacrifleManager {
   sync(p);return true;
  }
  public static void cast(ServerPlayer p){
+  // Stunned opponents cannot bypass immobilization using Sacrifile packets.
+  if(dev.thanhkimpham.bss.skill.StunManager.stunned(p))return;
   SacrifleType chosen=selected(p);
   if(chosen==null){
    p.displayClientMessage(Component.translatable("sacrifle.buff_skill_spell.none"),true);

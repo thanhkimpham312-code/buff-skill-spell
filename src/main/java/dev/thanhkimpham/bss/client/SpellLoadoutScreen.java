@@ -139,7 +139,8 @@ public final class SpellLoadoutScreen extends Screen {
                 "gui.buff_skill_spell.passive":"gui.buff_skill_spell.active"),
                 dx,nameY+15,0xFFADC3DA);
             int smallShift=h<236?-12:0;
-            g.drawString(font,Component.translatable("gui.buff_skill_spell.mana_cost",t.manaCost),
+            g.drawString(font,Component.translatable("gui.buff_skill_spell.mana_cost",
+                t==SpellType.THE_WAY?"1 / block":String.valueOf(t.manaCost)),
                 dx,nameY+33+smallShift,0xFF7ACAFF);
             int seconds=SpellHudClient.cooldown(selected);
             g.drawString(font,Component.translatable("gui.buff_skill_spell.cooldown",
