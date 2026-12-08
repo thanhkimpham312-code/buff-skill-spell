@@ -23,6 +23,20 @@ jobs:
           gradle-version: '9.8.2'
       - name: Build Fabric mod
         run: gradle --no-daemon --stacktrace build
+      - name: Update malware definitions and scan built JAR
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(sed -n 's/^version=//p' gradle.properties)"
+          JAR="build/libs/buff-skill-spell-${VERSION}.jar"
+          test -s "$JAR"
+          # A clean scan is a useful check, not a guarantee of safety.
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq clamav clamav-freshclam
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam --stdout
+          mkdir -p build/distributable
+          clamscan --stdout --scan-archive=yes "$JAR" | tee build/distributable/CLAMAV_SCAN_REPORT.txt
       - name: Verify and stage distributable JAR
         shell: bash
         run: |
@@ -65,12 +79,27 @@ jobs:
           unzip -Z1 "$JAR" | grep -Fx 'assets/buff_skill_spell/lang/vi_vn.json'
           unzip -Z1 "$JAR" | grep -Fx 'buff_skill_spell.mixins.json'
           unzip -p "$JAR" fabric.mod.json | grep -F "\"version\": \"${VERSION}\""
+          # Archive must be readable and contain expected mod resources.
+          unzip -t "$JAR" | tail -n 1
           mkdir -p build/distributable
           cp "$JAR" build/distributable/
+          (
+            cd build/distributable
+            sha256sum "$(basename "$JAR")" > SHA256SUMS.txt
+          )
+          {
+            echo "Source repository: https://github.com/thanhkimpham312-code/buff-skill-spell"
+            echo "Source commit: $GITHUB_SHA"
+            echo "Minecraft: 1.21.11"
+            echo "Fabric mod: buff_skill_spell"
+            echo "Version: $VERSION"
+            echo "Security scan: see CLAMAV_SCAN_REPORT.txt (signatures at build time)"
+            echo "SHA-256: see SHA256SUMS.txt"
+          } > build/distributable/BUILD_INFO.txt
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: buff-skill-spell-0.11.0
+          name: buff-skill-spell-0.11.1
           path: build/distributable/*.jar
           if-no-files-found: error
           retention-days: 30

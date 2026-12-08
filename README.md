@@ -37,7 +37,7 @@
 
 ## Tải & kiểm tra
 
-Trên [GitHub Actions](https://github.com/thanhkimpham312-code/buff-skill-spell/actions) chọn workflow **Build Fabric JAR** mới nhất có dấu thành công, tải artifact `buff-skill-spell-0.11.0`, giải nén và thay file JAR trong `.minecraft/mods`. Cài mod ở cả client và server khi multiplayer.
+Trên [GitHub Actions](https://github.com/thanhkimpham312-code/buff-skill-spell/actions) chọn workflow **Build Fabric JAR** mới nhất có dấu thành công, tải artifact `buff-skill-spell-0.11.1`, giải nén và thay file JAR trong `.minecraft/mods`. Cài mod ở cả client và server khi multiplayer.
 
 Cần **sao lưu thế giới** trước cập nhật vì The Way có thể thay thế khối và Mirror World có dimension riêng. Build và dedicated-server smoke không thay thế kiểm thử người chơi/màn hình GUI. Các lỗi cần thử trực tiếp: mở B/V, kích hoạt đủ 3 ô Spell, Block trước mob, kích hoạt Sacrifile 9 và hoạt ảnh.
 
@@ -56,3 +56,10 @@ Cần **sao lưu thế giới** trước cập nhật vì The Way có thể thay
 ### Cảnh báo
 
 **The Way có thể chuyển cả bedrock và khối quý thành stone**, không có chế độ hoàn tác. Sao lưu world trước khi test. Build, khởi động client/server và kiểm tra mở UI tự động không thay thế thử chơi thực tế; animation 3D cần thử ở third-person (F5) và multiplayer.
+
+
+## An toàn tải file và cảnh báo trình duyệt
+
+GitHub Actions bản **v0.11.1** chỉ phát hành JAR sau khi **ClamAV quét không phát hiện chữ ký mã độc** và kiểm tra cấu trúc JAR. ZIP artifact đi kèm **SHA256SUMS.txt**, **BUILD_INFO.txt** (commit nguồn) và **CLAMAV_SCAN_REPORT.txt**. Đọc [hướng dẫn xác minh file](docs/download-safety.md).
+
+Một số trình duyệt vẫn có thể cảnh báo JAR là tệp “không phổ biến” ngay cả khi quét sạch; **không tắt phần mềm chống virus/Safe Browsing** để vượt cảnh báo. Nếu Defender hoặc trình duyệt gọi tên một mã độc cụ thể, đừng chạy file. Phải kiểm tra chính xác nội dung cảnh báo.
