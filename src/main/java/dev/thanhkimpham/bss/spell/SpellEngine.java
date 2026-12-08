@@ -230,6 +230,7 @@ public final class SpellEngine {
                     decoy.setCustomName(p.getName().copy());
                     ((MannequinProfileInvoker)decoy).bss$setProfile(
                         ResolvableProfile.createResolved(p.getGameProfile()));
+                    ((MannequinProfileInvoker)decoy).bss$hideDescription(true);
                     for(EquipmentSlot slot:new EquipmentSlot[]{EquipmentSlot.HEAD,
                         EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET,
                         EquipmentSlot.MAINHAND,EquipmentSlot.OFFHAND}){
@@ -526,15 +527,17 @@ public final class SpellEngine {
                            3,0.1,0.35,0.1,0.0);
                     }
                 }
-                for(LivingEntity e:level.getEntitiesOfClass(LivingEntity.class,
-                        new AABB(center,center).inflate(11),target->target!=p&&target.isAlive())){
-                    if(e.position().distanceToSqr(center)<=49)continue;
-                    if(!s.trapVictims.contains(e.getUUID())
-                            ||s.trapTriggered.contains(e.getUUID()))continue;
-                    if(!safe(level,center))continue;
+                // Track each originally trapped target by UUID, so a high-speed
+                // dash beyond the ring in one tick cannot evade the one return.
+                for(UUID targetId:s.trapVictims){
+                    Entity entity=level.getEntity(targetId);
+                    if(!(entity instanceof LivingEntity e)||!e.isAlive()
+                            ||e.position().distanceToSqr(center)<=49
+                            ||s.trapTriggered.contains(targetId)
+                            ||!safe(level,center))continue;
                     teleport(e,level,center);
                     e.fallDistance=0;
-                    s.trapTriggered.add(e.getUUID());
+                    s.trapTriggered.add(targetId);
                     particles(level,center,ParticleTypes.REVERSE_PORTAL,25);
                 }
             }

@@ -8,4 +8,6 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 public interface MannequinProfileInvoker {
  @Invoker("setProfile")
  void bss$setProfile(ResolvableProfile profile);
+ @Invoker("setHideDescription")
+ void bss$hideDescription(boolean hidden);
 }
