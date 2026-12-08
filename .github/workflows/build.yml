@@ -58,7 +58,7 @@ jobs:
           unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/network/SkillMotionS2CPayload.class'
           unzip -Z1 "$JAR" | grep -Fx 'assets/buff_skill_spell/textures/item/rewind_spellbook.png'
           unzip -Z1 "$JAR" | grep -Fx 'assets/buff_skill_spell/textures/item/the_way_spellbook.png'
-          test "$(unzip -Z1 "$JAR" | grep -c '_spellbook.png
+          test "$(unzip -Z1 "$JAR" | grep -c '_spellbook.png$')" -eq 20
           test "$(unzip -Z1 "$JAR" | grep -c '_sigil.png$')" -eq 5
           unzip -Z1 "$JAR" | grep -Fx 'assets/buff_skill_spell/textures/item/time_stop_sigil.png'
           unzip -Z1 "$JAR" | grep -Fx 'assets/buff_skill_spell/textures/item/hollow_crown_sigil.png'
@@ -85,58 +85,6 @@ jobs:
           unzip -Z1 "$JAR" | grep -Fx 'assets/buff_skill_spell/items/shadow_debt_spellbook.json'
           unzip -Z1 "$JAR" | grep -Fx 'assets/buff_skill_spell/textures/item/no_outside_spellbook.png'
           unzip -Z1 "$JAR" | grep -Fx 'assets/buff_skill_spell/textures/item/shadow_debt_spellbook.png'
-          unzip -Z1 "$JAR" | grep -Fx 'assets/buff_skill_spell/items/the_way_spellbook.json'
-          unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/network/SkillActionC2SPayload.class'
-          unzip -Z1 "$JAR" | grep -Fx 'assets/buff_skill_spell/lang/vi_vn.json'
-          unzip -Z1 "$JAR" | grep -Fx 'buff_skill_spell.mixins.json'
-          unzip -p "$JAR" fabric.mod.json | grep -F "\"version\": \"${VERSION}\""
-          # Archive must be readable and contain expected mod resources.
-          unzip -t "$JAR" | tail -n 1
-          mkdir -p build/distributable
-          cp "$JAR" build/distributable/
-          (
-            cd build/distributable
-            sha256sum "$(basename "$JAR")" > SHA256SUMS.txt
-          )
-          {
-            echo "Source repository: https://github.com/thanhkimpham312-code/buff-skill-spell"
-            echo "Source commit: $GITHUB_SHA"
-            echo "Minecraft: 1.21.11"
-            echo "Fabric mod: buff_skill_spell"
-            echo "Version: $VERSION"
-            echo "Security scan: see CLAMAV_SCAN_REPORT.txt (signatures at build time)"
-            echo "SHA-256: see SHA256SUMS.txt"
-          } > build/distributable/BUILD_INFO.txt
-      - name: Upload mod JAR
-        uses: actions/upload-artifact@v4
-        with:
-          name: buff-skill-spell-0.13.0
-          path: build/distributable/
-          if-no-files-found: error
-          retention-days: 30
-)" -eq 20
-          test "$(unzip -Z1 "$JAR" | grep -c '_sigil.png$')" -eq 5
-          unzip -Z1 "$JAR" | grep -Fx 'assets/buff_skill_spell/textures/item/time_stop_sigil.png'
-          unzip -Z1 "$JAR" | grep -Fx 'assets/buff_skill_spell/textures/item/hollow_crown_sigil.png'
-          unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/spell/SpellEngine.class'
-          unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/creative/CreativeBooks.class'
-          unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/spell/SpellBooks.class'
-          unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/sacrifle/TimeStopManager.class'
-          unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/mixin/TimeStopPacketMixin.class'
-          unzip -Z1 "$JAR" | grep -Fx 'data/buff_skill_spell/dimension/mirror_realm.json'
-          unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/sacrifle/SacrifleEngine.class'
-          unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/sacrifle/SacrifleManager.class'
-          unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/sacrifle/SacrifleBooks.class'
-          unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/client/SpellLoadoutScreen.class'
-          unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/network/SpellEquipC2SPayload.class'
-          unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/network/SacrifleStateS2CPayload.class'
-          unzip -Z1 "$JAR" | grep -Fx 'assets/buff_skill_spell/items/world_splitter_sigil.json'
-          unzip -Z1 "$JAR" | grep -Fx 'assets/buff_skill_spell/items/mirror_world_sigil.json'
-          unzip -Z1 "$JAR" | grep -Fx 'assets/buff_skill_spell/items/fate_reversal_sigil.json'
-          unzip -Z1 "$JAR" | grep -Fx 'assets/buff_skill_spell/items/hollow_crown_sigil.json'
-          unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/mixin/ServerLevelMixin.class'
-          unzip -Z1 "$JAR" | grep -Fx 'assets/buff_skill_spell/items/time_stop_sigil.json'
-          unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/client/SpellHudClient.class'
           unzip -Z1 "$JAR" | grep -Fx 'assets/buff_skill_spell/items/the_way_spellbook.json'
           unzip -Z1 "$JAR" | grep -Fx 'dev/thanhkimpham/bss/network/SkillActionC2SPayload.class'
           unzip -Z1 "$JAR" | grep -Fx 'assets/buff_skill_spell/lang/vi_vn.json'

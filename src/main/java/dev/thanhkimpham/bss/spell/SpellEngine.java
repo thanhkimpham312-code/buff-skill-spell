@@ -57,7 +57,7 @@ public final class SpellEngine {
         LivingEntity lastAttacked;
         float lastDamage;
         long lastAttackTick=-9999;
-        long frictionUntil,rainUntil,illusionUntil,lineUntil,delayedUntil,timeDebtEnd;
+        long frictionUntil,rainUntil,illusionUntil,lineUntil,momentumUntil,delayedUntil,timeDebtEnd;
         long trapUntil,shadowUntil;
         Vec3 trapCenter,slipVelocity;
         UUID shadowTarget;
