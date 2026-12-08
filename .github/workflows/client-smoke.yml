@@ -1,0 +1,67 @@
+name: Minecraft Client Startup Smoke Test
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Checkout mod
+        uses: actions/checkout@v4
+      - name: Set up Java 25 for Loom
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.2'
+      - name: Install headless graphics
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0
+      - name: Start Minecraft client and verify asset renderer initialization
+        shell: bash
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM 165s xvfb-run -a -s '-screen 0 1280x720x24' \
+            gradle --no-daemon runClient > minecraft-client-smoke.log 2>&1 &
+          pid=$!
+          ready=false
+          for step in $(seq 1 155); do
+            if grep -Eq 'Sound engine started|Created: [0-9]+x[0-9]+x' minecraft-client-smoke.log; then
+              ready=true
+              sleep 7
+              break
+            fi
+            if grep -Eq 'MixinApplyError|Failed to start|Failed to launch|Exception in thread' minecraft-client-smoke.log; then
+              break
+            fi
+            if ! kill -0 "$pid" 2>/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          tail -n 100 minecraft-client-smoke.log
+          pkill -TERM -P "$pid" 2>/dev/null || true
+          kill -TERM "$pid" 2>/dev/null || true
+          wait "$pid" || true
+          if [ "$ready" != true ] || grep -Eq 'MixinApplyError|Exception in thread' minecraft-client-smoke.log; then
+            echo 'Minecraft client failed to reach healthy menu startup.'
+            exit 1
+          fi
+          echo 'Minecraft client renderer and assets initialized successfully.'
+      - name: Upload client smoke log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: minecraft-client-smoke-log
+          path: minecraft-client-smoke.log
+          retention-days: 7
