@@ -1,6 +1,7 @@
 package dev.thanhkimpham.bss.mixin;
 
 import dev.thanhkimpham.bss.sacrifle.TimeStopManager;
+import dev.thanhkimpham.bss.skill.StunManager;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
@@ -16,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class TimeStopPacketMixin {
  @Shadow public ServerPlayer player;
  private boolean bss$frozen(){return player.level() instanceof ServerLevel level
-  &&TimeStopManager.frozen(level,player);}
+  &&(TimeStopManager.frozen(level,player)||StunManager.stunned(player));}
  @Inject(method="handleMovePlayer",at=@At("HEAD"),cancellable=true)
  private void bss$move(ServerboundMovePlayerPacket p,CallbackInfo ci){if(bss$frozen())ci.cancel();}
  @Inject(method="handleMoveVehicle",at=@At("HEAD"),cancellable=true)

@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "minecraft:item/enchanted_book"
+    "model": "buff_skill_spell:item/fate_reversal_sigil"
   }
 }

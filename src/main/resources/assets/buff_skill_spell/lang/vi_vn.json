@@ -25,7 +25,7 @@
   "skill.buff_skill_spell.parry": "PARRY: Đỡ trọn đòn trong 1 giây!",
   "skill.buff_skill_spell.backstep": "Lùi nhanh!",
   "skill.buff_skill_spell.roll": "Lăn né!",
-  "skill.buff_skill_spell.parry_success": "PARRY CHUẨN! Tự động phản công!",
+  "skill.buff_skill_spell.parry_success": "PARRY! Miễn sát thương, kẻ địch choáng 0,75 giây!",
   "skill.buff_skill_spell.perfect_timing": "Perfect Timing!",
   "skill.buff_skill_spell.cooldown": "Hồi chiêu: %s giây",
   "spell.buff_skill_spell.gravity_shift": "Đảo trọng lực",
@@ -137,7 +137,7 @@
   "gui.buff_skill_spell.passive": "Spell bị động - tự kích hoạt",
   "gui.buff_skill_spell.active": "Spell chủ động - phím 6/7/8",
   "skill.buff_skill_spell.block": "BLOCK: đang phòng thủ (giữ phím 5)",
-  "skill.buff_skill_spell.block_hit": "ĐỠ ĐÒN! -1 điểm thức ăn",
+  "skill.buff_skill_spell.block_hit": "BLOCK! Chặn toàn bộ sát thương, -1 thức ăn",
   "skill.buff_skill_spell.no_food": "Không đủ thức ăn để Block!",
   "spell.buff_skill_spell.cooldown_seconds": "Spell còn hồi chiêu %s giây",
   "buff.info.buff_skill_spell.max_health": "Thêm máu tối đa",
@@ -157,5 +157,5 @@
   "itemGroup.buff_skill_spell.arcane_books": "Sách Spell & Sacrifile",
   "spell.buff_skill_spell.way_off": "The Way: Đã tắt. Đường đá đã tạo vẫn tồn tại.",
   "spell.buff_skill_spell.way_empty": "The Way tự tắt vì hết mana.",
-  "gui.buff_skill_spell.equipped_three": "3 SPELL ĐÃ CHỌN"
+  "gui.buff_skill_spell.equipped_three": "3 SPELL ĐANG TRANG BỊ"
 }

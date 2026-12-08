@@ -92,7 +92,7 @@ public final class SpellEngine {
 
     public static void handle(ServerPlayer p,int action){
         if(!p.isAlive()||p.isSpectator()||TimeStopManager.casting(p)
-          ||SacrifleEngine.channeling(p))return;
+          ||SacrifleEngine.channeling(p)||dev.thanhkimpham.bss.skill.StunManager.stunned(p))return;
         if(action>=3&&action<=5){
             SpellType chosen=ManaManager.spellInSlot(p,action-3);
             if(chosen==null){error(p,"spell.buff_skill_spell.empty_slot");return;}
@@ -205,7 +205,14 @@ public final class SpellEngine {
                 teleport(p,level,dest);p.fallDistance=0;
                 particles(level,dest,ParticleTypes.END_ROD,25);
             }
-            case THE_WAY -> {s.wayActive=true;placeWay(p,level);}
+            case THE_WAY -> {
+                s.wayActive=true;
+                if(placeWay(p,level)<0){
+                    s.wayActive=false;
+                    error(p,"spell.buff_skill_spell.way_empty");
+                    return false;
+                }
+            }
             case SPACE_STITCH -> {
                 if(s.portalStart==null||s.portalEnd!=null){
                     s.portalStart=p.position();s.portalEnd=null;s.portalUntil=now+600;
@@ -272,19 +279,30 @@ public final class SpellEngine {
             net.minecraft.core.particles.ParticleOptions type,int count){
         level.sendParticles(type,v.x,v.y+1,v.z,count,0.4,0.8,0.4,0.05);
     }
-    private static void placeWay(ServerPlayer p,ServerLevel level){
-        // A permanent 3-wide stone trail: ALL blocks immediately beneath the
-        // caster are converted, even bedrock / building / liquids (requested).
-        // This is world-destructive: no structure or block protections.
-        BlockPos center=BlockPos.containing(p.getX(),p.getY()-0.2,p.getZ());
+    /**
+     * Three-wide permanent stone trail: one mana per newly converted block.
+     * Position based on the bottom of the player's collision box, not their
+     * rounded Y position; the top of new stone is NEVER above their feet.
+     * Return -1 when any target block needs mana the player lacks.
+     */
+    private static int placeWay(ServerPlayer p,ServerLevel level){
+        double feet=p.getBoundingBox().minY;
+        int safeY=(int)Math.floor(feet)-1;
+        BlockPos center=BlockPos.containing(p.getX(),safeY,p.getZ());
         Vec3 look=p.getLookAngle();
         boolean movingAlongX=Math.abs(look.x)>=Math.abs(look.z);
-        for(int side=-1;side<=1;side++){
+        int budget=(int)Math.floor(ManaManager.mana(p));
+        int changed=0;
+        boolean insufficient=false;
+        for(int side:new int[]{0,-1,1}){
             BlockPos pos=movingAlongX?center.offset(0,0,side):center.offset(side,0,0);
             if(level.isOutsideBuildHeight(pos)||!level.getWorldBorder().isWithinBounds(pos))continue;
-             if(!level.getBlockState(pos).is(Blocks.STONE))
-                level.setBlock(pos,Blocks.STONE.defaultBlockState(),3);
+            if(level.getBlockState(pos).is(Blocks.STONE))continue;
+            if(changed>=budget){insufficient=true;continue;}
+            if(level.setBlock(pos,Blocks.STONE.defaultBlockState(),3))changed++;
         }
+        if(changed>0)ManaManager.spend(p,changed);
+        return insufficient?-1:changed;
     }
     private static void shockwave(ServerPlayer p,ServerLevel level,State s){
         float damage=(float)Math.min(8,2+s.storedMomentum*0.10);
@@ -310,14 +328,10 @@ public final class SpellEngine {
         if(s.wayActive){
             if(!p.isAlive()||!ManaManager.equipped(p,SpellType.THE_WAY)){
                 s.wayActive=false;
-            }else if(ManaManager.mana(p)<1f){
+            }else if(p.level() instanceof ServerLevel world&&placeWay(p,world)<0){
                 s.wayActive=false;
                 s.cooldowns[SpellType.THE_WAY.ordinal()]=now+SpellType.THE_WAY.cooldownTicks;
                 error(p,"spell.buff_skill_spell.way_empty");
-            }else if(p.level() instanceof ServerLevel world){
-                // One mana every two ticks: 10 mana/second continuously.
-                if(now%2==0)ManaManager.spend(p,1);
-                placeWay(p,world);
             }
         }
         if(s.momentumUntil>now)s.storedMomentum=Math.min(50,s.storedMomentum+p.getDeltaMovement().horizontalDistance());

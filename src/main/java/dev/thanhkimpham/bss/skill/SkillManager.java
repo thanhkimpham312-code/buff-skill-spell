@@ -31,7 +31,8 @@ public final class SkillManager {
     private static final Map<UUID, CombatState> STATES = new HashMap<>();
 
     // Dash, Parry, Backstep, Roll. Block has no cooldown (held defense).
-    private static final int[] COOLDOWNS = {50, 32, 25, 36};
+    private static final int[] COOLDOWNS = {20, 20, 20, 20};
+    private static final int PARRY_STUN_TICKS = 15;
     private static final int PARRY_ACTIVE_TICKS = 20; // 1 second
     private static final int AUTO_COUNTER_DELAY = 3;
     private static final double AUTO_COUNTER_RANGE_SQ = 16.0;
@@ -59,7 +60,8 @@ public final class SkillManager {
           ServerPlayNetworking.send(viewer,new SkillMotionS2CPayload(p.getId(),action,on));
     }
     public static void clear(ServerPlayer player) {
-        STATES.remove(player.getUUID());
+        CombatState state=STATES.remove(player.getUUID());
+        if(state!=null&&state.guardExpires>=0)animate(player,4,false);
     }
 
     public static void handle(ServerPlayer player, int actionId, boolean pressed) {
@@ -202,6 +204,9 @@ public final class SkillManager {
                 state.automaticCounterTarget = living;
                 state.automaticCounterAt = now + AUTO_COUNTER_DELAY;
             }
+            if(attacker instanceof LivingEntity struck && struck!=player
+                && struck.level() instanceof ServerLevel stunWorld)
+                StunManager.stun(struck,stunWorld,PARRY_STUN_TICKS);
             player.displayClientMessage(Component.translatable("skill.buff_skill_spell.parry_success"), true);
             if (player.level() instanceof ServerLevel level) {
                 level.sendParticles(ParticleTypes.CRIT, player.getX(), player.getY() + 1.1,
@@ -209,28 +214,29 @@ public final class SkillManager {
             }
             return false;
         }
-        return true;
+        // Block cancels the full frontal attack if the player has food.
+        return !blockHit(player,source,state);
     }
 
-    /** Only damage from the front while actively holding Block is mitigated. */
-    public static float guardMultiplier(ServerPlayer victim, DamageSource source) {
+    /** Block exactly one incoming frontal hit and charge one hunger point. */
+    private static boolean blockHit(ServerPlayer victim, DamageSource source, CombatState state) {
         CombatState state=STATES.get(victim.getUUID());
         if(state==null||victim.tickCount>state.guardExpires
-            ||!facesSource(victim,source))return 1f;
+            ||!facesSource(victim,source))return false;
         int food=victim.getFoodData().getFoodLevel();
         if(food<BLOCK_HUNGER_COST){
             state.guardExpires=-1;animate(victim,4,false);
             victim.displayClientMessage(Component.translatable("skill.buff_skill_spell.no_food"),true);
-            return 1f;
+            return false;
         }
-        // Each mitigated hit consumes one hunger point, server-authoritatively.
+        // Each fully blocked hit consumes one hunger point, server-authoritatively.
         victim.getFoodData().setFoodLevel(food-BLOCK_HUNGER_COST);
         if(state.lastGuardVisual!=victim.tickCount){
             state.lastGuardVisual=victim.tickCount;
             guardEffects(victim,false);
         }
         victim.displayClientMessage(Component.translatable("skill.buff_skill_spell.block_hit"),true);
-        return 0.4f;
+        return true;
     }
 
     /**

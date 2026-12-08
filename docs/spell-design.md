@@ -13,7 +13,7 @@
 - Không có Spell nào được mở khóa sẵn. Tất cả 18 Spell, kể cả bị động, đều cần **sách ma pháp** tương ứng.
 - Sách ma pháp có 70% cơ hội xuất hiện trong các **rương loot công trình** có đường dẫn loot table `*/chests/*` (bao gồm vanilla và mod khác dùng quy ước chests/) (đền, hầm mỏ, thành cổ, làng, pháo đài, v.v.); các structure không có rương loot không thể đảm bảo có sách.
 - Dùng chuột phải sách để học. Sách đã học không bị tiêu thụ lại. Trạng thái học và mana lưu lại khi chết/đăng nhập.
-- Mana cơ sở: **100**, tăng **12** mỗi Spell đã học, cả bị động. Hồi cơ sở **1.6 mana/giây**, tăng thêm **0.5 mana/giây** mỗi Spell đã học.
+- Mana cơ sở: **100**, **nhân đôi ×2 mana tối đa** với mỗi Spell đã học, cả bị động. Hồi cơ sở **1,6 mana/giây**, **nhân ×1,5** với mỗi Spell đã học. Số lượng tối đa 18 Spell cho 26.214.400 mana trước khi trừ giá Sacrifile.
 - Thanh mana **dài và mảnh phía trên hotbar**. Nhấn **V** mở menu trang bị **3 Spell (kể cả bị động)**. Nhấn **6, 7, 8** để thi triển trực tiếp Spell ở ô tương ứng (ô 1, 2, 3); thứ tự ô là thứ tự trang bị, không theo danh sách tên Spell. Spell bị động tự hoạt động khi chiếm ô. **Double Jump:** phải học và trang bị, bấm Space lần thứ hai trên không (hoặc bấm phím 6/7/8 tương ứng), tiêu 12 mana. Những Spell đã học nhưng chưa trang bị không hoạt động.
 - Skill vẫn dùng 1–5, menu Buff **B**, menu trang bị Spell & Sacrifile **V**, thi triển Sacrifile **9**. Phím 1–9 có thể trùng lựa chọn ô hotbar vanilla.
 
@@ -61,3 +61,9 @@ Bảng V kiểu thành tựu hiển thị 18 Spell/5 Sacrifile, 3 ô Spell và 1
 **Impossible Rain:** Tâm cơn mưa cố định tại điểm thi triển; đường kính 10 block (bán kính 5) và cao 9 block, hiệu ứng hạt xanh di chuyển từ dưới lên; quăng các sinh vật trong vùng lên cao suốt 8 giây, kết thúc hiệu ứng thì rơi xuống theo trọng lực.
 
 **Spell UI:** ba ô trang bị hiện phép/texture riêng, ô trống hiển thị X; toàn bộ sách 18 Spell có texture độc lập.
+
+## Thay đổi v0.12.0
+
+- **The Way:** chỉ tốn **1 mana/1 block thực tế được chuyển thành đá**; block đã là stone thì không trừ. Đường rộng 3 block vĩnh viễn, cao độ của khối mới luôn nằm dưới hộp va chạm bàn chân để không giam người trong block khi nhảy. Bật/tắt bằng cùng phím Spell và tự tắt khi không đủ mana để tiếp tục.
+- **5 sách Sacrifile** có texture pixel-art 32×32 riêng và vẫn giữ item ID `*_sigil`.
+- **UI Spell** sử dụng bố cục linh hoạt theo chiều cao cửa sổ, nút trang bị ở bên dưới 3 ô Spell có icon/X, không còn bị chồng nút.

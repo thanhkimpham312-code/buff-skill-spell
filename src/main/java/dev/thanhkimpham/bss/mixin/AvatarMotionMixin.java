@@ -16,7 +16,7 @@ public abstract class AvatarMotionMixin {
   float t=SkillMotionClient.rollProgress(state.id);
   if(t<0)return;
   pose.translate(0,0.95,0);
-  pose.mulPose(Axis.XP.rotationDegrees(360f*t));
+  pose.mulPose(Axis.XP.rotationDegrees(-360f*t));
   pose.translate(0,-0.95,0);
  }
 }

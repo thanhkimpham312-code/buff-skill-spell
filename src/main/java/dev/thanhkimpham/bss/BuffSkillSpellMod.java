@@ -12,6 +12,7 @@ import net.minecraft.world.damagesource.DamageTypes;
 import dev.thanhkimpham.bss.buff.*;
 import dev.thanhkimpham.bss.network.*;
 import dev.thanhkimpham.bss.skill.SkillManager;
+import dev.thanhkimpham.bss.skill.StunManager;
 import dev.thanhkimpham.bss.creative.CreativeBooks;
 import dev.thanhkimpham.bss.spell.*;
 import dev.thanhkimpham.bss.sacrifle.*;
@@ -116,6 +117,7 @@ public final class BuffSkillSpellMod implements ModInitializer {
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             TimeStopManager.tick(server);
+            StunManager.tick(server);
             // All other Sacrifle timers/effects pause with the world.
             if(!TimeStopManager.anyTimeStopped())SacrifleEngine.tick(server);
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {

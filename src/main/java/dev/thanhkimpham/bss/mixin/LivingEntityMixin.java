@@ -16,11 +16,17 @@ import net.minecraft.world.entity.LivingEntity;
 import dev.thanhkimpham.bss.buff.BuffManager;
 import dev.thanhkimpham.bss.buff.BuffType;
 import dev.thanhkimpham.bss.skill.SkillManager;
+import dev.thanhkimpham.bss.skill.StunManager;
 import dev.thanhkimpham.bss.sacrifle.SacrifleManager;
 import dev.thanhkimpham.bss.spell.SpellEngine;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
+    @Inject(method="tick",at=@At("HEAD"),cancellable=true)
+    private void bss$stunned(org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci){
+        if(StunManager.stunned((LivingEntity)(Object)this))ci.cancel();
+    }
+
     @ModifyVariable(method = "heal", at = @At("HEAD"), argsOnly = true, ordinal = 0)
     private float bss$healingEfficiency(float amount) {
         if ((Object) this instanceof ServerPlayer player) {
@@ -35,7 +41,7 @@ public abstract class LivingEntityMixin {
         if ((Object) this instanceof ServerPlayer player) {
             int ironBody = BuffManager.level(player, BuffType.IRON_BODY);
             amount *= 1f - ironBody * 0.03f;
-            amount *= SkillManager.guardMultiplier(player, source);
+
             if (source.is(DamageTypes.FALL)) {
                 amount *= 1f - BuffManager.level(player, BuffType.FEATHERFALL) * 0.12f;
             }
