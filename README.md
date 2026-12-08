@@ -3,7 +3,7 @@
 ## Cập nhật v0.13.0
 
 - **Zero Friction:** hiệu lực lên chính người thi triển; duy trì động lượng ngang trên đất, thay vì gây trượt cho mob gần đó.
-- **False Reality:** triệu hồi 3 mồi nhử Armor Stand mang trang bị giống người chơi, xoay quanh và gây nhiễu mục tiêu của mob trong 8 giây. Chưa tái tạo chính xác skin/model player, cần kiểm thử trực quan.
+- **False Reality:** triệu hồi 3 mồi nhử Mannequin mang trang bị giống người chơi, xoay quanh và gây nhiễu mục tiêu của mob trong 8 giây. Sử dụng skin và model player của Mannequin (cần thử trực tiếp), cần kiểm thử trực quan.
 - **Rewind:** quay về vị trí **15 giây trước** (60 mẫu × 5 tick), không khôi phục máu hoặc đồ.
 - **Space Stitch:** sau khi đặt hai đầu cổng, bước vào một đầu để dịch chuyển đến đầu kia; dịch chuyển được hai chiều, không bị dội ngược cùng tick; cổng tồn tại 60 giây, hiệu ứng hạt đậm đặc.
 - **Momentum Bank:** kích hoạt để tích trữ không giới hạn thời gian; không mất mana khi đứng yên. Mỗi đoạn di chuyển sẽ tốn mana tăng theo quãng đường tích trữ; hết mana thì tự giải phóng xung kích. Sát thương và bán kính tăng cùng mức tích trữ, bấm lại để giải phóng sớm.
@@ -12,7 +12,7 @@
 - **Sacrifle:** đúng 5 loại, rơi sách ngẫu nhiên với **5%** cơ hội/rương phù hợp; bỏ toàn bộ tiêu hao mana, XP, vũ khí, giảm máu/tối đa và debuff, rút hồi chiêu về 90–120 giây để chống spam. Cả 5 được tăng thời lượng hoặc sức mạnh.
 - **Tổng:** 14 Buff, 5 Skill, 20 Spell, 5 Sacrifle. Giới hạn mana tối đa 1000, tốc độ hồi tối đa 20/s.
 
-*Kiểm thử:* cần xác nhận build GitHub Actions thành công; mồi nhử của False Reality dùng Armor Stand, không phải bản sao người chơi có skin 1:1.
+*Kiểm thử:* cần xác nhận build GitHub Actions thành công; mồi nhử của False Reality dùng Mannequin, dùng model player và profile người chơi.
 
 # Lịch sử: v0.12.2
 

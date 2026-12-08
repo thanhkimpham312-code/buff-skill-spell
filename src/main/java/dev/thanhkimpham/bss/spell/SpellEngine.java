@@ -26,7 +26,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.entity.EntityType;
+import dev.thanhkimpham.bss.mixin.MannequinProfileInvoker;
+import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -64,7 +67,9 @@ public final class SpellEngine {
         Vec3 lastShadowPos;
         final Map<UUID,Long> trapReturnCooldown=new HashMap<>();
         final Map<UUID,Long> shadowSlowCooldown=new HashMap<>();
-        final List<ArmorStand> illusions=new ArrayList<>();
+        final List<Mannequin> illusions=new ArrayList<>();
+        final Set<UUID> trapVictims=new java.util.HashSet<>();
+        final Set<UUID> trapTriggered=new java.util.HashSet<>();
         boolean wayActive;
         Vec3 rainCenter;
         net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> rainDimension;
@@ -96,7 +101,7 @@ public final class SpellEngine {
     }
     public static void clear(ServerPlayer p){
         State state=STATES.remove(p.getUUID());
-        if(state!=null)for(ArmorStand decoy:state.illusions)if(decoy.isAlive())decoy.discard();
+        if(state!=null)for(Mannequin decoy:state.illusions)if(decoy.isAlive())decoy.discard();
         if(state!=null)for(FrozenShot shot:state.frozenShots){
             if(shot.entity.isAlive()){
                 shot.entity.setDeltaMovement(shot.velocity);
@@ -210,20 +215,21 @@ public final class SpellEngine {
                 particles(level,p.position(),ParticleTypes.CLOUD,30);
             }
             case FALSE_REALITY -> {
-                for(ArmorStand old:s.illusions)if(old.isAlive())old.discard();
+                for(Mannequin old:s.illusions)if(old.isAlive())old.discard();
                 s.illusions.clear();
                 s.illusionUntil=now+160;
                 // Three real living decoys, wearing the caster's actual armor
                 // and weapon, rather than only a cloud of particles.
                 for(int i=0;i<3;i++){
                     double angle=i*Math.PI*2.0/3.0;
-                    ArmorStand decoy=new ArmorStand(level,p.getX()+Math.cos(angle)*2.5,
-                        p.getY(),p.getZ()+Math.sin(angle)*2.5);
+                    Mannequin decoy=new Mannequin(EntityType.MANNEQUIN,level);
+                    decoy.setPos(p.getX()+Math.cos(angle)*2.5,p.getY(),
+                        p.getZ()+Math.sin(angle)*2.5);
                     decoy.setNoGravity(true);
                     decoy.setInvulnerable(true);
-                    decoy.setNoBasePlate(true);
-                    decoy.setShowArms(true);
                     decoy.setCustomName(p.getName().copy());
+                    ((MannequinProfileInvoker)decoy).bss$setProfile(
+                        ResolvableProfile.createResolved(p.getGameProfile()));
                     for(EquipmentSlot slot:new EquipmentSlot[]{EquipmentSlot.HEAD,
                         EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET,
                         EquipmentSlot.MAINHAND,EquipmentSlot.OFFHAND}){
@@ -306,6 +312,11 @@ public final class SpellEngine {
                 s.trapCenter=p.position();
                 s.trapUntil=now+120;
                 s.trapReturnCooldown.clear();
+                s.trapVictims.clear();
+                s.trapTriggered.clear();
+                for(LivingEntity enemy:nearby(p,7))
+                    if(enemy.position().distanceToSqr(s.trapCenter)<=49)
+                        s.trapVictims.add(enemy.getUUID());
                 particles(level,s.trapCenter,ParticleTypes.ENCHANT,80);
             }
             case SHADOW_DEBT -> {
@@ -484,7 +495,7 @@ public final class SpellEngine {
             }
             if(s.illusionUntil>now&&now%4==0){
                 for(int i=0;i<s.illusions.size();i++){
-                    ArmorStand decoy=s.illusions.get(i);
+                    Mannequin decoy=s.illusions.get(i);
                     if(!decoy.isAlive())continue;
                     double angle=now*0.075+i*Math.PI*2/3;
                     Vec3 destination=p.position().add(Math.cos(angle)*2.5,0,Math.sin(angle)*2.5);
@@ -497,12 +508,12 @@ public final class SpellEngine {
                 }
                 for(LivingEntity e:nearby(p,8)){
                     if(e instanceof Mob mob&&mob.getTarget()==p&&!s.illusions.isEmpty()){
-                        ArmorStand decoy=s.illusions.get((int)(now/4%s.illusions.size()));
+                        Mannequin decoy=s.illusions.get((int)(now/4%s.illusions.size()));
                         if(decoy.isAlive())mob.setTarget(decoy);
                     }
                 }
             }else if(!s.illusions.isEmpty()){
-                for(ArmorStand decoy:s.illusions)if(decoy.isAlive())decoy.discard();
+                for(Mannequin decoy:s.illusions)if(decoy.isAlive())decoy.discard();
                 s.illusions.clear();
             }
             if(s.trapUntil>now&&s.trapCenter!=null){
@@ -518,12 +529,12 @@ public final class SpellEngine {
                 for(LivingEntity e:level.getEntitiesOfClass(LivingEntity.class,
                         new AABB(center,center).inflate(11),target->target!=p&&target.isAlive())){
                     if(e.position().distanceToSqr(center)<=49)continue;
-                    long prior=s.trapReturnCooldown.getOrDefault(e.getUUID(),-9999L);
-                    if(now-prior<100)continue;
+                    if(!s.trapVictims.contains(e.getUUID())
+                            ||s.trapTriggered.contains(e.getUUID()))continue;
                     if(!safe(level,center))continue;
                     teleport(e,level,center);
                     e.fallDistance=0;
-                    s.trapReturnCooldown.put(e.getUUID(),now);
+                    s.trapTriggered.add(e.getUUID());
                     particles(level,center,ParticleTypes.REVERSE_PORTAL,25);
                 }
             }
@@ -604,6 +615,10 @@ public final class SpellEngine {
         }
         if(s.rainUntil>0&&now>=s.rainUntil){
             s.rainCenter=null;s.rainDimension=null;s.rainUntil=0;
+        }
+        if(s.trapUntil>0&&now>=s.trapUntil){
+            s.trapUntil=0;s.trapCenter=null;
+            s.trapVictims.clear();s.trapTriggered.clear();
         }
         if(s.portalUntil>0&&(now>=s.portalUntil
             ||(s.portalDimension!=null&&s.portalDimension!=p.level().dimension()))){

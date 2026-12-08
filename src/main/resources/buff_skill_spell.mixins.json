@@ -8,7 +8,8 @@
     "TimeStopPacketMixin",
     "MobStunMixin",
     "PlayerRollPoseMixin",
-    "PlayerExhaustionMixin"
+    "PlayerExhaustionMixin",
+    "MannequinProfileInvoker"
   ],
   "injectors": {
     "defaultRequire": 1
