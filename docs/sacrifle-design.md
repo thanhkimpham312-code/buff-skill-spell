@@ -34,3 +34,8 @@
 - **Mirror World:** 35s, người sử dụng được Strength II khi đấu.
 - **Fate Reversal:** phản 200% sát thương thực nhận trong 14s (người dùng vẫn bị trúng đòn).
 - **Hollow Crown:** vòng kiếm 25s, tối đa 4 mục tiêu trong 12 block, 8,5 sát thương mỗi 0,4s.
+
+## Cập nhật v0.13.1 — hồi chiêu dùng chung 30 giây
+- Tất cả Sacrifle đều sử dụng **một hồi chiêu 600 ticks** theo người chơi, tính từ thời điểm sử dụng thành công. Không thể đổi trang bị để đặt lại.
+- Không có chi phí mana/XP/máu/vũ khí và sách vẫn hiếm (5% rương phù hợp).
+- Hai Sacrifle mới hiện chỉ ở mức **đề xuất**, không tự lập trình.

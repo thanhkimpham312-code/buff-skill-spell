@@ -5,13 +5,17 @@ import dev.thanhkimpham.bss.BuffSkillSpellMod;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.resources.Identifier;
-/** Persist learned Sacrifles, one equipped slot, cooldowns and sacrifice consequences. */
+/** Persist learned Sacrifles, equipment, and a universal shared cooldown. */
 public final class SacrifleData {
  private SacrifleData(){}
  // The original Time Stop attachment ID is preserved for pre-0.6.0 saves.
  public static final AttachmentType<Boolean> OWNED=AttachmentRegistry.create(
   Identifier.fromNamespaceAndPath(BuffSkillSpellMod.MOD_ID,"time_stop_owned"),
   b->b.initializer(()->false).persistent(Codec.BOOL).copyOnDeath());
+ /** Last successful use of ANY Sacrifle; persistent across logout/death. */
+ public static final AttachmentType<Long> GLOBAL_LAST=AttachmentRegistry.create(
+  Identifier.fromNamespaceAndPath(BuffSkillSpellMod.MOD_ID,"sacrifle_shared_last_cast"),
+  b->b.initializer(()->-600L).persistent(Codec.LONG).copyOnDeath());
  public static final AttachmentType<Long> LAST_CAST=AttachmentRegistry.create(
   Identifier.fromNamespaceAndPath(BuffSkillSpellMod.MOD_ID,"time_stop_last_cast"),
   b->b.initializer(()->-36000L).persistent(Codec.LONG).copyOnDeath());

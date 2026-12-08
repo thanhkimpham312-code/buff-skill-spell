@@ -71,3 +71,7 @@ Cập nhật: 2026-12-07. Tài liệu ghi lại các quyết định đã duyệ
 - Người chơi duyệt **No Outside** và **Shadow Debt**, không tự thêm các Spell đề xuất khác.
 - Zero Friction tác dụng lên bản thân; False Reality phải có mồi nhử hữu hình; Rewind 15s; Space Stitch hai chiều và tăng particles; Momentum Bank tích vô hạn thời gian, chỉ tốn mana khi di chuyển, tự kích nổ khi cạn; Undying Will 100% khi sẵn sàng.
 - Sacrifle có xác suất xuất hiện 5%, không bị đánh đổi HP/mana/XP/vũ khí/debuff, tăng sức mạnh 5 năng lực. Giữ hồi chiêu chống spam, tối đa chỉ một Sacrifle trang bị.
+
+## Quyết định 08/12/2026 (v0.13.1)
+- Tất cả Sacrifle dùng chung hồi chiêu 30 giây, tính từ lần sử dụng thành công, không thể đổi Sacrifle để bỏ qua. Hồi chiêu lưu lâu dài theo nhân vật. Các thời gian 90–120 giây trước đó không còn hiệu lực.
+- Có yêu cầu đề xuất thêm 2 Sacrifle và 2 Spell nhưng **chưa thông qua** và chưa lập trình; giữ nguyên 5 Sacrifle và 20 Spell cho tới khi có duyệt.

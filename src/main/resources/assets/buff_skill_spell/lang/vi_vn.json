@@ -163,5 +163,6 @@
   "spell.buff_skill_spell.no_outside": "Không Lối Thoát",
   "item.buff_skill_spell.no_outside_spellbook": "Sách ma pháp: Không Lối Thoát",
   "spell.buff_skill_spell.shadow_debt": "Món Nợ Bóng Tối",
-  "item.buff_skill_spell.shadow_debt_spellbook": "Sách ma pháp: Món Nợ Bóng Tối"
+  "item.buff_skill_spell.shadow_debt_spellbook": "Sách ma pháp: Món Nợ Bóng Tối",
+  "sacrifle.buff_skill_spell.shared_cooldown": "Tất cả Sacrifle đang hồi chiêu chung: còn %s giây."
 }

@@ -9,7 +9,6 @@ import java.util.Set;
 import java.util.UUID;
 
 import dev.thanhkimpham.bss.spell.ManaManager;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.particles.ParticleTypes;
@@ -41,10 +40,6 @@ public final class SacrifleEngine {
  private static final int MIRROR_CHANNEL=0; // 7s
  private static final int FATE_CHANNEL=0; // 6s
  private static final int HOLLOW_CHANNEL=0; // 10s
- private static final int SPLIT_COOLDOWN=1800; // 25m
- private static final int MIRROR_COOLDOWN=1800; // 20m
- private static final int FATE_COOLDOWN=1800; // 20m
- private static final int HOLLOW_COOLDOWN=1800; // 25m
  private static final int FATE_DURATION=280; // 8s
  private static final int HOLLOW_DURATION=500; // 15s
  private static final int FATE_DEBT=1800; // 90s
@@ -84,15 +79,6 @@ public final class SacrifleEngine {
   ItemStack weapon=p.getMainHandItem();
   return !weapon.isEmpty()&&(weapon.is(ItemTags.SWORDS)||weapon.is(ItemTags.AXES));
  }
- private static int cooldown(SacrifleType type){
-  return switch(type){
-   case WORLD_SPLITTER->SPLIT_COOLDOWN;
-   case MIRROR_WORLD->MIRROR_COOLDOWN;
-   case FATE_REVERSAL->FATE_COOLDOWN;
-   case HOLLOW_CROWN->HOLLOW_COOLDOWN;
-   default->0;
-  };
- }
  private static int channelTicks(SacrifleType type){
   return switch(type){
    case WORLD_SPLITTER->SPLIT_CHANNEL;
@@ -102,16 +88,6 @@ public final class SacrifleEngine {
    default->0;
   };
  }
- private static AttachmentType<Long> cooldownAttachment(SacrifleType type){
-  return switch(type){
-   case WORLD_SPLITTER->SacrifleData.WORLD_LAST;
-   case MIRROR_WORLD->SacrifleData.MIRROR_LAST;
-   case FATE_REVERSAL->SacrifleData.FATE_LAST;
-   case HOLLOW_CROWN->SacrifleData.HOLLOW_LAST;
-   default->throw new IllegalArgumentException("Not an active Sacrifle");
-  };
- }
-
  public static boolean channeling(ServerPlayer p){
   return CHANNELS.containsKey(p.getUUID());
  }
@@ -131,13 +107,7 @@ public final class SacrifleEngine {
   if(TimeStopManager.frozen(level,p))return;
 
   long now=level.getGameTime();
-  int cool=cooldown(type);
-  long last=p.getAttachedOrElse(cooldownAttachment(type),-(long)cool);
-  if(now-last<cool){
-   p.displayClientMessage(Component.translatable("sacrifle.buff_skill_spell.cooldown",
-       (cool-(now-last)+1199)/1200),true);
-   return;
-  }
+  if(!SacrifleManager.checkSharedCooldown(p))return;
   LivingEntity enemy=type==SacrifleType.MIRROR_WORLD?lookingAt(p,8):null;
   if(type==SacrifleType.MIRROR_WORLD&&(enemy==null||inDuel(enemy))){
    tell(p,"sacrifle.buff_skill_spell.no_target");return;
@@ -320,6 +290,9 @@ public final class SacrifleEngine {
     DUELS.put(p.getUUID(),duel);
     effect(arena,center,ParticleTypes.PORTAL,70);
    }
+   // Only successful activations start the 30s universal cooldown.
+   // Failed Mirror World casts use continue above, without charging it.
+   SacrifleManager.markSharedCast(p);
    broadcast(p,"sacrifle.buff_skill_spell.activated");
   }
 

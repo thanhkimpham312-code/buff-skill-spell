@@ -163,5 +163,6 @@
   "spell.buff_skill_spell.no_outside": "No Outside",
   "item.buff_skill_spell.no_outside_spellbook": "Spellbook: No Outside",
   "spell.buff_skill_spell.shadow_debt": "Shadow Debt",
-  "item.buff_skill_spell.shadow_debt_spellbook": "Spellbook: Shadow Debt"
+  "item.buff_skill_spell.shadow_debt_spellbook": "Spellbook: Shadow Debt",
+  "sacrifle.buff_skill_spell.shared_cooldown": "All Sacrifles on shared cooldown: %s seconds."
 }

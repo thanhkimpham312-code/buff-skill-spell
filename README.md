@@ -1,4 +1,13 @@
-# Buff, Skill and Spell — v0.13.0
+# Buff, Skill and Spell — v0.13.1
+
+## Thay đổi v0.13.1 — hồi chiêu chung cho Sacrifle
+
+- Cả **5 Sacrifle dùng chung 30 giây hồi chiêu** (600 ticks): thi triển một phép thì mọi Sacrifle khác đều chưa thể dùng trong 30 giây. Đổi Sacrifle đang trang bị không đặt lại hồi chiêu.
+- Thời gian hồi chỉ bắt đầu sau khi thi triển **thành công**; thất bại vì không có mục tiêu hoặc dimension không hợp lệ không bị tính.
+- Hồi chiêu được **lưu theo người chơi**, vẫn còn khi đăng xuất, chết hoặc chuyển thế giới. Server kiểm tra và hiện số giây còn lại.
+- Không thêm Sacrifle/Spell mới: đang có 5 Sacrifle và 20 Spell; ý tưởng mới chỉ là đề xuất chờ thông qua.
+
+# Lịch sử v0.13.0
 
 ## Cập nhật v0.13.0
 
@@ -64,7 +73,7 @@ Giới hạn hiện tại: **14 Buff, 5 Skill, 20 Spell, đúng 5 Sacrifile**. T
 
 ## Cài đặt và xác minh file an toàn
 
-Xem [hướng dẫn tải và xác minh](docs/download-safety.md). Vào [GitHub Actions](https://github.com/thanhkimpham312-code/buff-skill-spell/actions), tải artifact **`buff-skill-spell-0.13.0`** từ workflow **Build Fabric JAR** thành công. Giải nén ZIP, kiểm tra ClamAV và SHA256 đi kèm, rồi thay JAR cũ trong `mods` của Minecraft/Fabric.
+Xem [hướng dẫn tải và xác minh](docs/download-safety.md). Vào [GitHub Actions](https://github.com/thanhkimpham312-code/buff-skill-spell/actions), tải artifact **`buff-skill-spell-0.13.1`** từ workflow **Build Fabric JAR** thành công. Giải nén ZIP, kiểm tra ClamAV và SHA256 đi kèm, rồi thay JAR cũ trong `mods` của Minecraft/Fabric.
 
 **Sao lưu thế giới trước khi thử The Way**: phép có thể thay cả địa hình/bedrock và không có chế độ hoàn tác.
 

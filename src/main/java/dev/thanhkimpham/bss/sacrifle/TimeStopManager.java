@@ -31,7 +31,6 @@ public final class TimeStopManager {
  private TimeStopManager(){}
  public static final int CAST_TICKS=0;  // Cast immediately, no stationary channel
  public static final int STOP_TICKS=400;  // 20 seconds
- public static final int COOLDOWN_TICKS=2400; // 2 minutes anti-spam
  private static final Identifier HP_MODIFIER=Identifier.fromNamespaceAndPath(
   BuffSkillSpellMod.MOD_ID,"sacrifle/time_stop_health");
  private record Cast(ResourceKey<Level> world,Vec3 position,float yaw,float pitch,long finish){}
@@ -71,11 +70,7 @@ public final class TimeStopManager {
   if(!STOPS.isEmpty()){
    tell(p,"sacrifle.buff_skill_spell.already_stopped");return;
   }
-  long remaining=COOLDOWN_TICKS-(level.getGameTime()-p.getAttachedOrElse(SacrifleData.LAST_CAST,-36000L));
-  if(remaining>0){
-   p.displayClientMessage(Component.translatable("sacrifle.buff_skill_spell.cooldown",
-     (remaining+1199)/1200),true);return;
-  }
+  if(!SacrifleManager.checkSharedCooldown(p))return;
   CASTS.put(p.getUUID(),new Cast(level.dimension(),p.position(),p.getYRot(),
       p.getXRot(),level.getGameTime()+CAST_TICKS));
   broadcast(p,"sacrifle.buff_skill_spell.warning");
@@ -139,6 +134,7 @@ public final class TimeStopManager {
     tell(p,"sacrifle.buff_skill_spell.cancelled");return true;
    }
    p.setAttached(SacrifleData.LAST_CAST,world.getGameTime());
+   SacrifleManager.markSharedCast(p);
    Stop stop=new Stop(p);
    for(ServerPlayer other:server.getPlayerList().getPlayers()){
     if(other!=p)

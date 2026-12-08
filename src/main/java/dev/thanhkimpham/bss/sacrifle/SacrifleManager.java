@@ -13,6 +13,24 @@ import dev.thanhkimpham.bss.network.SacrifleStateS2CPayload;
  */
 public final class SacrifleManager {
  private SacrifleManager(){}
+ public static final int SHARED_COOLDOWN_TICKS=600; // 30s, all Sacrifles.
+
+ /** All five share one server-authoritative, persistent cooldown. */
+ public static long sharedRemainingTicks(ServerPlayer p){
+  long now=p.level().getGameTime();
+  long last=p.getAttachedOrElse(SacrifleData.GLOBAL_LAST,-600L);
+  return Math.max(0L, SHARED_COOLDOWN_TICKS-(now-last));
+ }
+ public static boolean checkSharedCooldown(ServerPlayer p){
+  long remaining=sharedRemainingTicks(p);
+  if(remaining<=0)return true;
+  p.displayClientMessage(Component.translatable(
+    "sacrifle.buff_skill_spell.shared_cooldown",(remaining+19)/20),true);
+  return false;
+ }
+ public static void markSharedCast(ServerPlayer p){
+  p.setAttached(SacrifleData.GLOBAL_LAST,p.level().getGameTime());
+ }
 
  public static boolean owns(ServerPlayer p,SacrifleType type){
   if(type==SacrifleType.TIME_STOP){
