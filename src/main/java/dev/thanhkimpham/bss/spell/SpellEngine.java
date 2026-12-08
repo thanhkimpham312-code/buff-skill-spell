@@ -337,8 +337,10 @@ public final class SpellEngine {
             if(s.rainUntil>now&&s.rainCenter!=null
                   &&level.dimension()==s.rainDimension){
                 Vec3 center=s.rainCenter;
-                AABB storm=new AABB(center.x-5,center.y,center.z-5,
-                                    center.x+5,center.y+9,center.z+5);
+                // Keep targets lifted at the ceiling until the spell ends;
+                // they should not drop while the inverse rain is still active.
+                AABB storm=new AABB(center.x-5,center.y-1,center.z-5,
+                                    center.x+5,center.y+15,center.z+5);
                 for(LivingEntity e:level.getEntitiesOfClass(LivingEntity.class,storm,
                     living->living.isAlive()&&living!=p)){
                     double dx=e.getX()-center.x,dz=e.getZ()-center.z;
@@ -346,8 +348,9 @@ public final class SpellEngine {
                     Vec3 motion=e.getDeltaMovement();
                     // Continuous upward force (no lingering levitation status):
                     // once the storm ends, normal gravity pulls them down.
-                    e.setDeltaMovement(motion.x*0.85,
-                        Math.min(0.65,Math.max(0.25,motion.y+0.16)),motion.z*0.85);
+                    double ascent=e.getY()>=center.y+12
+                        ?0.08:Math.min(0.65,Math.max(0.25,motion.y+0.16));
+                    e.setDeltaMovement(motion.x*0.85,ascent,motion.z*0.85);
                     e.fallDistance=0;
                     e.hurtMarked=true;
                 }
