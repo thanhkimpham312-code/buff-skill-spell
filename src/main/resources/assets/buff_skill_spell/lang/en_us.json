@@ -152,5 +152,6 @@
   "buff.info.buff_skill_spell.featherfall": "Reduce fall damage",
   "buff.info.buff_skill_spell.precision": "Improve critical strikes",
   "buff.info.buff_skill_spell.lifesteal": "Heal from melee hits",
-  "buff.info.buff_skill_spell.resistance": "Shorten harmful effects"
+  "buff.info.buff_skill_spell.resistance": "Shorten harmful effects",
+  "gui.buff_skill_spell.mana_balance": "MANA %s / %s"
 }

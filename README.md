@@ -6,7 +6,7 @@
 
 - **B**: mở bảng Buff kiểu giao diện thành tựu, có 13 nút nâng cấp, cấp độ 0–5, điểm XP hiện có và chi phí từng cấp.
 - **V**: mở bảng Spell/Sacrifile kiểu thành tựu, có 18 Spell, 5 Sacrifile, các nút Trang bị/Gỡ, hiển thị ba ô dùng Spell, chi phí mana và số giây hồi chiêu **từ máy chủ**.
-- **Mana**: thanh **xanh dương mảnh, không chữ** trên hotbar. Không hiện hướng dẫn trên HUD; thông tin mana và chiêu nằm ở bảng V.
+- **Mana**: thanh **xanh dương mảnh** trên hotbar, không có dòng hướng dẫn chồng lên thanh; bảng V hiển thị lượng mana hiện tại/tối đa và chi phí từng Spell.
 - **Creative > Ingredients**: hiển thị **18 sách Spell + 5 sách Sacrifile**, kể cả khi chưa nhặt sách từ loot.
 - **Block**: giữ **5** để giảm 60% sát thương từ phía trước; **mỗi đòn chặn tốn 1 điểm thức ăn** (nửa đùi gà); nếu thức ăn bằng 0 không thể Block. Hiện hiệu ứng phòng thủ và đỡ đòn. Không tự phản đòn (Parry mới tự phản đòn).
 - **Skill animation**: bổ sung động tác vung tay vanilla và hạt hiệu ứng khác nhau cho Dash, Backstep, Roll, Parry, Block. **Roll chưa có hoạt ảnh 3D lộn vòng riêng** (không dùng animation library). Phần này là hoạt ảnh phản hồi cơ bản, không phải animation nhân vật dạng GeckoLib.

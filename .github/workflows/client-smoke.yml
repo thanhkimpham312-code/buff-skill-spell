@@ -25,10 +25,45 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0
+      - name: Inject test-only Buff and Spell screen driver
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          source=Path('src/main/java/dev/thanhkimpham/bss/client/BuffSkillSpellClient.java')
+          java=source.read_text()
+          insertion = '''
+          if("1".equals(System.getenv("BSS_UI_SMOKE"))){
+              final int[] ticks={0};
+              ClientTickEvents.END_CLIENT_TICK.register(smokeClient->{
+                  if(smokeClient.screen==null || smokeClient.player!=null)return;
+                  ticks[0]++;
+                  if(ticks[0]==65){
+                      smokeClient.setScreen(new BuffScreen());
+                      System.out.println("BSS_SMOKE_BUFF_OPEN");
+                  }else if(ticks[0]==85){
+                      if(!(smokeClient.screen instanceof BuffScreen))
+                          throw new IllegalStateException("Buff GUI not rendered");
+                      smokeClient.setScreen(new SpellLoadoutScreen());
+                      System.out.println("BSS_SMOKE_SPELL_OPEN");
+                  }else if(ticks[0]==105){
+                      if(!(smokeClient.screen instanceof SpellLoadoutScreen))
+                          throw new IllegalStateException("Spell GUI not rendered");
+                      System.out.println("BSS_UI_BOARDS_RENDERED");
+                  }
+              });
+          }
+          '''
+          assert '        SpellHudClient.register();' in java
+          java=java.replace('        SpellHudClient.register();',
+                            insertion+'\n        SpellHudClient.register();')
+          source.write_text(java)
+          PY
       - name: Start Minecraft client and verify asset renderer initialization
         shell: bash
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
+          BSS_UI_SMOKE: '1'
         run: |
           set -euo pipefail
           timeout --signal=TERM 165s xvfb-run -a -s '-screen 0 1280x720x24' \
@@ -38,7 +73,7 @@ jobs:
           for step in $(seq 1 155); do
             if grep -Eq 'Sound engine started|Created: [0-9]+x[0-9]+x' minecraft-client-smoke.log; then
               ready=true
-              sleep 7
+              sleep 12
               break
             fi
             if grep -Eq 'MixinApplyError|Failed to start|Failed to launch|Exception in thread' minecraft-client-smoke.log; then
@@ -53,11 +88,13 @@ jobs:
           pkill -TERM -P "$pid" 2>/dev/null || true
           kill -TERM "$pid" 2>/dev/null || true
           wait "$pid" || true
-          if [ "$ready" != true ] || grep -Eq 'MixinApplyError|Exception in thread' minecraft-client-smoke.log; then
+          if [ "$ready" != true ] ||
+             ! grep -Fq 'BSS_UI_BOARDS_RENDERED' minecraft-client-smoke.log ||
+             grep -Eq 'MixinApplyError|Exception in thread' minecraft-client-smoke.log; then
             echo 'Minecraft client failed to reach healthy menu startup.'
             exit 1
           fi
-          echo 'Minecraft client renderer and assets initialized successfully.'
+          echo 'Minecraft client renderer started; Buff and Spell GUI both opened/rendered.'
       - name: Upload client smoke log
         if: always()
         uses: actions/upload-artifact@v4

@@ -96,6 +96,9 @@ public final class SpellLoadoutScreen extends Screen {
             else if(equipped(i))g.fill(px+2,py+c-5,px+c-2,py+c-2,0xFF51EAB6);
         }
         int dx=x+b+15,dy=y+72;
+        g.drawString(font,Component.translatable("gui.buff_skill_spell.mana_balance",
+            Math.round(SpellHudClient.currentMana()),Math.round(SpellHudClient.maxMana())),
+            dx,y+48,0xFF71CFFF);
         if(sacrifles){
             SacrifleType type=SacrifleType.values()[selected];
             g.drawString(font,Component.translatable(type.title()),dx,dy,0xFFBE9EFF);

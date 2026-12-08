@@ -152,5 +152,6 @@
   "buff.info.buff_skill_spell.featherfall": "Giảm sát thương rơi",
   "buff.info.buff_skill_spell.precision": "Tăng sát thương chí mạng",
   "buff.info.buff_skill_spell.lifesteal": "Hút máu khi tấn công",
-  "buff.info.buff_skill_spell.resistance": "Giảm thời gian hiệu ứng xấu"
+  "buff.info.buff_skill_spell.resistance": "Giảm thời gian hiệu ứng xấu",
+  "gui.buff_skill_spell.mana_balance": "MANA %s / %s"
 }
