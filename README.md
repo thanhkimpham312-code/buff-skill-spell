@@ -1,4 +1,20 @@
-# Buff, Skill and Spell — v0.12.2
+# Buff, Skill and Spell — v0.13.0
+
+## Cập nhật v0.13.0
+
+- **Zero Friction:** hiệu lực lên chính người thi triển; duy trì động lượng ngang trên đất, thay vì gây trượt cho mob gần đó.
+- **False Reality:** triệu hồi 3 mồi nhử Armor Stand mang trang bị giống người chơi, xoay quanh và gây nhiễu mục tiêu của mob trong 8 giây. Chưa tái tạo chính xác skin/model player, cần kiểm thử trực quan.
+- **Rewind:** quay về vị trí **15 giây trước** (60 mẫu × 5 tick), không khôi phục máu hoặc đồ.
+- **Space Stitch:** sau khi đặt hai đầu cổng, bước vào một đầu để dịch chuyển đến đầu kia; dịch chuyển được hai chiều, không bị dội ngược cùng tick; cổng tồn tại 60 giây, hiệu ứng hạt đậm đặc.
+- **Momentum Bank:** kích hoạt để tích trữ không giới hạn thời gian; không mất mana khi đứng yên. Mỗi đoạn di chuyển sẽ tốn mana tăng theo quãng đường tích trữ; hết mana thì tự giải phóng xung kích. Sát thương và bán kính tăng cùng mức tích trữ, bấm lại để giải phóng sớm.
+- **Undying Will:** kích hoạt chắc chắn 100% khi sẵn sàng, hồi chiêu 15 phút.
+- **2 Spell được duyệt:** No Outside và Shadow Debt, nâng lên **20 Spell**.
+- **Sacrifle:** đúng 5 loại, rơi sách ngẫu nhiên với **5%** cơ hội/rương phù hợp; bỏ toàn bộ tiêu hao mana, XP, vũ khí, giảm máu/tối đa và debuff, rút hồi chiêu về 90–120 giây để chống spam. Cả 5 được tăng thời lượng hoặc sức mạnh.
+- **Tổng:** 14 Buff, 5 Skill, 20 Spell, 5 Sacrifle. Giới hạn mana tối đa 1000, tốc độ hồi tối đa 20/s.
+
+*Kiểm thử:* cần xác nhận build GitHub Actions thành công; mồi nhử của False Reality dùng Armor Stand, không phải bản sao người chơi có skin 1:1.
+
+# Lịch sử: v0.12.2
 
 ## Sửa lỗi và điều chỉnh v0.12.2
 
@@ -44,11 +60,11 @@ Minecraft Java **1.21.11**, Fabric Loader **0.20.1+**, Fabric API tương ứng,
 | `B` | Bảng nâng cấp Buff |
 | `V` | Bảng Spell/Sacrifile |
 
-Giới hạn: **14 Buff, 5 Skill, 18 Spell, đúng 5 Sacrifile**. Trang bị tối đa **3 Spell (kể cả bị động) + 1 Sacrifile**. Mở khóa bằng sách.
+Giới hạn hiện tại: **14 Buff, 5 Skill, 20 Spell, đúng 5 Sacrifile**. Trang bị tối đa **3 Spell (kể cả bị động) + 1 Sacrifile**. Mở khóa bằng sách.
 
 ## Cài đặt và xác minh file an toàn
 
-Xem [hướng dẫn tải và xác minh](docs/download-safety.md). Vào [GitHub Actions](https://github.com/thanhkimpham312-code/buff-skill-spell/actions), tải artifact **`buff-skill-spell-0.12.2`** từ workflow **Build Fabric JAR** thành công. Giải nén ZIP, kiểm tra ClamAV và SHA256 đi kèm, rồi thay JAR cũ trong `mods` của Minecraft/Fabric.
+Xem [hướng dẫn tải và xác minh](docs/download-safety.md). Vào [GitHub Actions](https://github.com/thanhkimpham312-code/buff-skill-spell/actions), tải artifact **`buff-skill-spell-0.13.0`** từ workflow **Build Fabric JAR** thành công. Giải nén ZIP, kiểm tra ClamAV và SHA256 đi kèm, rồi thay JAR cũ trong `mods` của Minecraft/Fabric.
 
 **Sao lưu thế giới trước khi thử The Way**: phép có thể thay cả địa hình/bedrock và không có chế độ hoàn tác.
 

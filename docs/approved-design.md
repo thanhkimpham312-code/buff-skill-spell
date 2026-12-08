@@ -66,3 +66,8 @@ Cập nhật: 2026-12-07. Tài liệu ghi lại các quyết định đã duyệ
 - Giới hạn mana tối đa ở 1000, tốc độ hồi ở 20 mana/giây.
 - Roll phải giảm hitbox thật nhưng không được lún xuống đất; hủy thủ thuật ép pose SWIMMING, thay bằng thay đổi kích thước collision.
 - Chưa chấp thuận thêm Spell/Sacrifle ngoài bộ đã duyệt.
+
+## Quyết định mới — 08/12/2026 (v0.13.0)
+- Người chơi duyệt **No Outside** và **Shadow Debt**, không tự thêm các Spell đề xuất khác.
+- Zero Friction tác dụng lên bản thân; False Reality phải có mồi nhử hữu hình; Rewind 15s; Space Stitch hai chiều và tăng particles; Momentum Bank tích vô hạn thời gian, chỉ tốn mana khi di chuyển, tự kích nổ khi cạn; Undying Will 100% khi sẵn sàng.
+- Sacrifle có xác suất xuất hiện 5%, không bị đánh đổi HP/mana/XP/vũ khí/debuff, tăng sức mạnh 5 năng lực. Giữ hồi chiêu chống spam, tối đa chỉ một Sacrifle trang bị.

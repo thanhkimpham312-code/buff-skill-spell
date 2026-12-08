@@ -75,3 +75,14 @@ Bảng V kiểu thành tựu hiển thị 18 Spell/5 Sacrifile, 3 ô Spell và 1
 ## Giới hạn v0.12.2
 - Mana tối đa: **1000** trước các hình phạt từ Sacrifle. Sau 0–4 Spell đã học: 100/200/400/800/1000.
 - Hồi mana: tối đa **20/giây**, bắt đầu từ 5/giây và tăng ×1,5 theo số Spell đã học. Chi phí mỗi phép không đổi.
+
+## Điều chỉnh Spell v0.13.0
+- Zero Friction: người thi triển trượt, bảo toàn vận tốc ngang trong 8s trên mặt đất.
+- False Reality: 3 hình nhân mồi nhử Armor Stand sao chép trang bị, di chuyển quanh người; chưa có model player/skin tùy chỉnh.
+- Rewind: 15 giây, 60 snapshot mỗi 5 tick, chỉ quay về vị trí an toàn trong cùng dimension.
+- Space Stitch: hai điểm tạo cổng hai chiều trong 60s, mật độ particle tăng cao và có thời gian chống dội lại.
+- Momentum Bank: không có giới hạn thời gian hoặc cứng cho lượng tích; mana tiêu theo quãng đường và tăng khi tích nhiều; xung kích tỷ lệ với tích trữ; cạn mana tự giải phóng.
+- Undying Will: 100% ngăn đòn chí tử khi chưa hồi chiêu (900 giây), giữ lại 1 HP.
+- No Outside: 50 mana, hồi 18s; vùng tròn bán kính 7 block trong 6s kéo địch vượt ranh giới về tâm một lần.
+- Shadow Debt: 24 mana, hồi 9s; 5s đánh dấu mục tiêu, gây Slowness và vệt bóng nếu đối tượng di chuyển.
+- Tổng 20 Spell (18 chủ động và 2 bị động).

@@ -24,3 +24,13 @@
 - Build thành công không có nghĩa đã thử trong game Minecraft.
 
 **Không thêm Sacrifile thứ sáu.** Đây là lựa chọn đã chốt.
+
+## Điều chỉnh Sacrifle v0.13.0
+- Rơi sách trong rương công trình có bảng loot thích hợp: **5%** thay 50%, ngẫu nhiên đúng 1 trong 5 Sacrifle.
+- Toàn bộ Sacrifle không còn giá phải trả: không tiêu mana/XP, không hiến tế kiếm/rìu, không phạt máu tối đa/hồi máu/mana tối đa, không debuff sau chiêu. Các debuff lưu trong dữ liệu thế giới từ bản cũ cũng bị vô hiệu hóa.
+- Niệm ngay lập tức; cooldown chống spam: Time Stop 120s, bốn Sacrifle khác 90s.
+- **Time Stop:** dừng 20s.
+- **World Splitter:** chém 45 block, phạm vi ngang 3,8 block, sát thương 65.
+- **Mirror World:** 35s, người sử dụng được Strength II khi đấu.
+- **Fate Reversal:** phản 200% sát thương thực nhận trong 14s (người dùng vẫn bị trúng đòn).
+- **Hollow Crown:** vòng kiếm 25s, tối đa 4 mục tiêu trong 12 block, 8,5 sát thương mỗi 0,4s.
