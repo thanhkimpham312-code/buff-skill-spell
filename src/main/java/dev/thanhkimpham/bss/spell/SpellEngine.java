@@ -354,7 +354,7 @@ public final class SpellEngine {
                 if(now%2==0){
                     // Blue droplets rise *from ground to sky* over a fixed 5-block radius.
                     level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(
-                       new org.joml.Vector3f(0.20f,0.55f,1.0f),0.65f),
+                       0xFF3399FF,0.65f),
                        center.x,center.y+0.2,center.z,85,4.5,0.10,4.5,0.30);
                     level.sendParticles(ParticleTypes.SPLASH,
                        center.x,center.y+0.15,center.z,28,4.5,0.05,4.5,0.35);
