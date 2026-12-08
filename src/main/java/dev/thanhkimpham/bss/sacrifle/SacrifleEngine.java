@@ -37,20 +37,20 @@ import net.minecraft.world.phys.Vec3;
 public final class SacrifleEngine {
  private SacrifleEngine(){}
 
- private static final int SPLIT_CHANNEL=100; // 5s
- private static final int MIRROR_CHANNEL=140; // 7s
- private static final int FATE_CHANNEL=120; // 6s
- private static final int HOLLOW_CHANNEL=200; // 10s
- private static final int SPLIT_COOLDOWN=30000; // 25m
- private static final int MIRROR_COOLDOWN=24000; // 20m
- private static final int FATE_COOLDOWN=24000; // 20m
- private static final int HOLLOW_COOLDOWN=30000; // 25m
- private static final int FATE_DURATION=160; // 8s
- private static final int HOLLOW_DURATION=300; // 15s
+ private static final int SPLIT_CHANNEL=0; // 5s
+ private static final int MIRROR_CHANNEL=0; // 7s
+ private static final int FATE_CHANNEL=0; // 6s
+ private static final int HOLLOW_CHANNEL=0; // 10s
+ private static final int SPLIT_COOLDOWN=1800; // 25m
+ private static final int MIRROR_COOLDOWN=1800; // 20m
+ private static final int FATE_COOLDOWN=1800; // 20m
+ private static final int HOLLOW_COOLDOWN=1800; // 25m
+ private static final int FATE_DURATION=280; // 8s
+ private static final int HOLLOW_DURATION=500; // 15s
  private static final int FATE_DEBT=1800; // 90s
  private static final int FATE_XP_LEVELS=5;
  private static final int SPLIT_XP_COST=250;
- private static final int MIRROR_DURATION=400; // 20s
+ private static final int MIRROR_DURATION=700; // 20s
  private static final ResourceKey<Level> MIRROR_REALM=ResourceKey.create(
    Registries.DIMENSION,Identifier.fromNamespaceAndPath("buff_skill_spell","mirror_realm"));
 
@@ -111,16 +111,6 @@ public final class SacrifleEngine {
    default->throw new IllegalArgumentException("Not an active Sacrifle");
   };
  }
- private static int manaCost(ServerPlayer p,SacrifleType type){
-  double multiplier=switch(type){
-   case WORLD_SPLITTER->0.60;
-   case MIRROR_WORLD->0.70;
-   case FATE_REVERSAL->0.75;
-   case HOLLOW_CROWN->0.80;
-   default->1.0;
-  };
-  return (int)Math.ceil(ManaManager.maximum(p)*multiplier);
- }
 
  public static boolean channeling(ServerPlayer p){
   return CHANNELS.containsKey(p.getUUID());
@@ -148,21 +138,6 @@ public final class SacrifleEngine {
        (cool-(now-last)+1199)/1200),true);
    return;
   }
-  if(type==SacrifleType.WORLD_SPLITTER&&p.totalExperience<SPLIT_XP_COST){
-   tell(p,"sacrifle.buff_skill_spell.needs_xp");
-   return;
-  }
-  if(type==SacrifleType.FATE_REVERSAL&&p.experienceLevel<FATE_XP_LEVELS){
-   tell(p,"sacrifle.buff_skill_spell.needs_levels");return;
-  }
-  if(type==SacrifleType.HOLLOW_CROWN&&!weaponReady(p)){
-   tell(p,"sacrifle.buff_skill_spell.needs_weapon");return;
-  }
-  int manaCost=manaCost(p,type);
-  if(ManaManager.mana(p)<manaCost){
-   tell(p,"sacrifle.buff_skill_spell.not_enough_mana");return;
-  }
-
   LivingEntity enemy=type==SacrifleType.MIRROR_WORLD?lookingAt(p,8):null;
   if(type==SacrifleType.MIRROR_WORLD&&(enemy==null||inDuel(enemy))){
    tell(p,"sacrifle.buff_skill_spell.no_target");return;
@@ -307,39 +282,18 @@ public final class SacrifleEngine {
    }
    it.remove();
    if(!SacrifleManager.equipped(p,ch.type))continue;
-   int manaCost=manaCost(p,ch.type);
-   if(ManaManager.mana(p)<manaCost){
-    tell(p,"sacrifle.buff_skill_spell.cancelled");continue;
-   }
+   // Sacrifles are rare but do not charge mana, XP, HP, weapons or debuffs.
    if(ch.type==SacrifleType.WORLD_SPLITTER){
-    if(p.totalExperience<SPLIT_XP_COST){tell(p,"sacrifle.buff_skill_spell.needs_xp");continue;}
-    p.giveExperiencePoints(-SPLIT_XP_COST);
-    ManaManager.spend(p,manaCost);
     p.setAttached(SacrifleData.WORLD_LAST,now);
-    p.setAttached(SacrifleData.WORLD_HEAL_LOCK,now+600);
     splitter(p,level);
    }else if(ch.type==SacrifleType.FATE_REVERSAL){
-    if(p.experienceLevel<FATE_XP_LEVELS){
-     tell(p,"sacrifle.buff_skill_spell.needs_levels");continue;
-    }
-    if(!ManaManager.spend(p,manaCost))continue;
-    p.giveExperienceLevels(-FATE_XP_LEVELS);
     p.setAttached(SacrifleData.FATE_LAST,now);
-    p.setAttached(SacrifleData.FATE_HEAL_LOCK,now+FATE_DEBT);
-    p.setAttached(SacrifleData.FATE_MANA_LOCK,now+FATE_DEBT);
     FATES.put(p.getUUID(),new Fate(level.dimension(),now+FATE_DURATION));
-    effect(level,p.position(),ParticleTypes.ENCHANT,60);
+    effect(level,p.position(),ParticleTypes.ENCHANT,110);
    }else if(ch.type==SacrifleType.HOLLOW_CROWN){
-    if(!weaponReady(p)){
-     tell(p,"sacrifle.buff_skill_spell.needs_weapon");continue;
-    }
-    if(!ManaManager.spend(p,manaCost))continue;
-    // Sacrifice NOW rather than after 15 seconds, avoiding item duplication
-    // on death, hotbar swaps, logout or relog. Sacrifices ONE held weapon.
-    p.getMainHandItem().shrink(1);
     p.setAttached(SacrifleData.HOLLOW_LAST,now);
     CROWNS.put(p.getUUID(),new Crown(level.dimension(),now+HOLLOW_DURATION));
-    effect(level,p.position(),ParticleTypes.END_ROD,70);
+    effect(level,p.position(),ParticleTypes.END_ROD,120);
    }else if(ch.type==SacrifleType.MIRROR_WORLD){
     Entity target=ch.target==null?null:level.getEntity(ch.target);
     if(!(target instanceof LivingEntity living)||!living.isAlive()
@@ -362,7 +316,6 @@ public final class SacrifleEngine {
      finishDuel(server,duel);
      tell(p,"sacrifle.buff_skill_spell.cancelled");continue;
     }
-    if(!ManaManager.spend(p,manaCost)){finishDuel(server,duel);continue;}
     p.setAttached(SacrifleData.MIRROR_LAST,now);
     DUELS.put(p.getUUID(),duel);
     effect(arena,center,ParticleTypes.PORTAL,70);
@@ -389,6 +342,8 @@ public final class SacrifleEngine {
    if(caster.distanceToSqr(d.center)>64)teleport(caster,level,d.center);
    if(target.distanceToSqr(d.center)>64)
     teleport(target,level,d.center.add(3,0,0));
+   if(level.getGameTime()%20==0)
+    caster.addEffect(new MobEffectInstance(MobEffects.STRENGTH,45,1));
    if(level.getGameTime()%5==0){
     for(int step=0;step<12;step++){
      double angle=step*Math.PI/6;
@@ -425,15 +380,15 @@ public final class SacrifleEngine {
      world.sendParticles(ParticleTypes.CRIT,pos.x,pos.y,pos.z,3,0.1,0.3,0.1,0.08);
     }
    }
-   if(now%12==0){
+   if(now%8==0){
     List<LivingEntity> targets=new ArrayList<>(world.getEntitiesOfClass(
-       LivingEntity.class,p.getBoundingBox().inflate(8),
+       LivingEntity.class,p.getBoundingBox().inflate(12),
        e->e!=p&&e.isAlive()&&!inDuel(e)));
     targets.sort((a,b)->Double.compare(a.distanceToSqr(p),b.distanceToSqr(p)));
     int attacks=0;
     for(LivingEntity target:targets){
-     if(attacks++>=2)break;
-     target.hurtServer(world,p.damageSources().magic(),3.5f);
+     if(attacks++>=4)break;
+     target.hurtServer(world,p.damageSources().magic(),8.5f);
      world.sendParticles(ParticleTypes.CRIT,target.getX(),target.getY()+1,target.getZ(),
        12,0.28,0.5,0.28,0.12);
     }
@@ -453,7 +408,7 @@ public final class SacrifleEngine {
   if(player.level() instanceof ServerLevel level){
    reflecting=true;
    try{
-    enemy.hurtServer(level,player.damageSources().magic(),taken);
+    enemy.hurtServer(level,player.damageSources().magic(),taken*2f);
     level.sendParticles(ParticleTypes.ENCHANT,enemy.getX(),enemy.getY()+1,
        enemy.getZ(),15,0.3,0.6,0.3,0.10);
    }finally{reflecting=false;}
@@ -467,8 +422,6 @@ public final class SacrifleEngine {
   ServerLevel arena=server.getLevel(d.world);
   Entity target=arena==null?null:arena.getEntity(d.target);
   if(p!=null){
-   p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,600,1));
-   p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,600,1));
    returnPlayer(p,home,d.casterOrigin,d.casterYaw,d.casterPitch);
   }
   if(target instanceof ServerPlayer other){
@@ -481,16 +434,16 @@ public final class SacrifleEngine {
   Vec3 forward=p.getLookAngle().normalize();
   Vec3 start=p.getEyePosition();
   for(LivingEntity target:level.getEntitiesOfClass(LivingEntity.class,
-      p.getBoundingBox().inflate(34),e->e.isAlive()&&e!=p)){
+      p.getBoundingBox().inflate(50),e->e.isAlive()&&e!=p)){
    Vec3 to=target.getEyePosition().subtract(start);
    double along=to.dot(forward);
-   if(along<0||along>30)continue;
+   if(along<0||along>45)continue;
    double sideways=to.subtract(forward.scale(along)).length();
-   if(sideways>2.4)continue;
-   target.hurtServer(level,p.damageSources().playerAttack(p),26f);
+   if(sideways>3.8)continue;
+   target.hurtServer(level,p.damageSources().playerAttack(p),65f);
    target.push(forward.x*1.8,0.35,forward.z*1.8);
   }
-  for(int i=0;i<=30;i+=2){
+  for(int i=0;i<=45;i+=2){
    Vec3 pos=start.add(forward.scale(i));
    level.sendParticles(ParticleTypes.END_ROD,pos.x,pos.y,pos.z,
      14,0.45,0.6,0.45,0.16);

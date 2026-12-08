@@ -29,9 +29,9 @@ import net.minecraft.world.phys.Vec3;
 /** Time Stop, the first Sacrifle. No other proposed Sacrifles are enabled. */
 public final class TimeStopManager {
  private TimeStopManager(){}
- public static final int CAST_TICKS=160;  // 8 seconds, immobilized
- public static final int STOP_TICKS=200;  // 10 seconds
- public static final int COOLDOWN_TICKS=36000; // 30 minutes
+ public static final int CAST_TICKS=0;  // Cast immediately, no stationary channel
+ public static final int STOP_TICKS=400;  // 20 seconds
+ public static final int COOLDOWN_TICKS=2400; // 2 minutes anti-spam
  private static final Identifier HP_MODIFIER=Identifier.fromNamespaceAndPath(
   BuffSkillSpellMod.MOD_ID,"sacrifle/time_stop_health");
  private record Cast(ResourceKey<Level> world,Vec3 position,float yaw,float pitch,long finish){}
@@ -56,18 +56,9 @@ public final class TimeStopManager {
   return false;
  }
  public static void applyPenalty(ServerPlayer p){
+  // Clean up the legacy health penalty on worlds upgraded to v0.13.
   AttributeInstance hp=p.getAttribute(Attributes.MAX_HEALTH);
-  if(hp==null)return;
-  AttributeModifier previous=hp.getModifier(HP_MODIFIER);
-  if(!SacrifleManager.equipped(p,SacrifleType.TIME_STOP)){
-   if(previous!=null)hp.removeModifier(HP_MODIFIER);
-   return;
-  }
-  if(previous==null||previous.amount()!=-8d){
-   if(previous!=null)hp.removeModifier(HP_MODIFIER);
-   hp.addTransientModifier(new AttributeModifier(HP_MODIFIER,-8d,AttributeModifier.Operation.ADD_VALUE));
-  }
-  if(p.getHealth()>p.getMaxHealth())p.setHealth(p.getMaxHealth());
+  if(hp!=null&&hp.getModifier(HP_MODIFIER)!=null)hp.removeModifier(HP_MODIFIER);
  }
 
  public static void request(ServerPlayer p){
@@ -84,9 +75,6 @@ public final class TimeStopManager {
   if(remaining>0){
    p.displayClientMessage(Component.translatable("sacrifle.buff_skill_spell.cooldown",
      (remaining+1199)/1200),true);return;
-  }
-  if(ManaManager.mana(p)+0.01f<ManaManager.maximum(p)){
-   tell(p,"sacrifle.buff_skill_spell.full_mana");return;
   }
   CASTS.put(p.getUUID(),new Cast(level.dimension(),p.position(),p.getYRot(),
       p.getXRot(),level.getGameTime()+CAST_TICKS));
@@ -147,10 +135,9 @@ public final class TimeStopManager {
     }
     return false;
    }
-   if(!STOPS.isEmpty()||ManaManager.mana(p)+0.01f<ManaManager.maximum(p)){
+   if(!STOPS.isEmpty()){
     tell(p,"sacrifle.buff_skill_spell.cancelled");return true;
    }
-   p.setAttached(SpellData.MANA,0f);ManaManager.sync(p);
    p.setAttached(SacrifleData.LAST_CAST,world.getGameTime());
    Stop stop=new Stop(p);
    for(ServerPlayer other:server.getPlayerList().getPlayers()){
@@ -169,8 +156,6 @@ public final class TimeStopManager {
    ServerPlayer caster=server.getPlayerList().getPlayer(stop.caster);
    if(level==null||caster==null||!caster.isAlive()||caster.level()!=level
        ||--stop.remainingTicks<=0){
-    if(caster!=null&&caster.isAlive())
-     caster.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,400,1));
     if(caster!=null)tell(caster,"sacrifle.buff_skill_spell.finished");
     return true;
    }

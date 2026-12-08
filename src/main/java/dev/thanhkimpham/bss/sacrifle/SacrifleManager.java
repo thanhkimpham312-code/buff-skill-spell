@@ -69,15 +69,8 @@ public final class SacrifleManager {
   if(chosen==SacrifleType.TIME_STOP)TimeStopManager.request(p);
   else SacrifleEngine.cast(p,chosen);
  }
- public static boolean healingBlocked(ServerPlayer p){
-  long now=p.level().getGameTime();
-  return now<p.getAttachedOrElse(SacrifleData.WORLD_HEAL_LOCK,0L)
-     ||now<p.getAttachedOrElse(SacrifleData.FATE_HEAL_LOCK,0L);
- }
- public static float healingMultiplier(ServerPlayer p){
-  if(healingBlocked(p))return 0f;
-  return equipped(p,SacrifleType.MIRROR_WORLD)?0.5f:1f;
- }
+ public static boolean healingBlocked(ServerPlayer p){return false;}
+ public static float healingMultiplier(ServerPlayer p){return 1f;}
  public static void sync(ServerPlayer p){
   StringBuilder bits=new StringBuilder();
   for(SacrifleType s:SacrifleType.values())bits.append(owns(p,s)?'1':'0');
