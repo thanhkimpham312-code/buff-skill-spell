@@ -1,4 +1,13 @@
-# Buff, Skill and Spell — v0.12.1
+# Buff, Skill and Spell — v0.12.2
+
+## Sửa lỗi và điều chỉnh v0.12.2
+
+- **Roll (phím 3):** hitbox thật thấp 0,6 block trong 0,5 giây nhưng không đổi sang pose bơi; bỏ trùng lặp animation bơi khiến model bị chìm mặt đất. Hitbox giữ va chạm sàn, cập nhật và khôi phục ở server/client. Vẫn giữ hoạt ảnh lộn 360° (cần kiểm thử trực tiếp trong game).
+- **Mana:** tối đa 1000 mana (sau đó áp dụng hình phạt Sacrifle). Bắt đầu 100; sau các Spell đã học: 200, 400, 800, 1000. Hồi cơ bản 5/s, mỗi Spell học nhân ×1,5, nhưng tối đa 20/s.
+- **Endurance:** thêm Buff thứ 14, cấp 1–5, giảm 6% hao thể lực mỗi cấp khi chạy/nhảy/bơi/vận động, tối đa 30%. Không giảm chi phí 1 điểm thức ăn khi dùng Block.
+- **Chưa thêm Spell/Sacrifle mới:** các đề xuất mới vẫn cần được phê duyệt.
+
+
 
 Minecraft Java **1.21.11**, Fabric Loader **0.20.1+**, Fabric API tương ứng, Java **21+**.
 
@@ -35,11 +44,11 @@ Minecraft Java **1.21.11**, Fabric Loader **0.20.1+**, Fabric API tương ứng,
 | `B` | Bảng nâng cấp Buff |
 | `V` | Bảng Spell/Sacrifile |
 
-Giới hạn: **13 Buff, 5 Skill, 18 Spell, đúng 5 Sacrifile**. Trang bị tối đa **3 Spell (kể cả bị động) + 1 Sacrifile**. Mở khóa bằng sách.
+Giới hạn: **14 Buff, 5 Skill, 18 Spell, đúng 5 Sacrifile**. Trang bị tối đa **3 Spell (kể cả bị động) + 1 Sacrifile**. Mở khóa bằng sách.
 
 ## Cài đặt và xác minh file an toàn
 
-Xem [hướng dẫn tải và xác minh](docs/download-safety.md). Vào [GitHub Actions](https://github.com/thanhkimpham312-code/buff-skill-spell/actions), tải artifact **`buff-skill-spell-0.12.1`** từ workflow **Build Fabric JAR** thành công. Giải nén ZIP, kiểm tra ClamAV và SHA256 đi kèm, rồi thay JAR cũ trong `mods` của Minecraft/Fabric.
+Xem [hướng dẫn tải và xác minh](docs/download-safety.md). Vào [GitHub Actions](https://github.com/thanhkimpham312-code/buff-skill-spell/actions), tải artifact **`buff-skill-spell-0.12.2`** từ workflow **Build Fabric JAR** thành công. Giải nén ZIP, kiểm tra ClamAV và SHA256 đi kèm, rồi thay JAR cũ trong `mods` của Minecraft/Fabric.
 
 **Sao lưu thế giới trước khi thử The Way**: phép có thể thay cả địa hình/bedrock và không có chế độ hoàn tác.
 

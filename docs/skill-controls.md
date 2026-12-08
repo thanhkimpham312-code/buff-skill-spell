@@ -16,3 +16,6 @@ Các Skill chính thức: **Dash, Backstep, Roll, Parry, Block**. Không thêm n
 - Hitbox Roll sử dụng pose SWIMMING/CRAWLING thật (0,6 block cao, rộng 0,6); khi kết thúc vanilla chọn lại pose đứng/ngồi tùy chỗ trống. Cần thử trong game để xác nhận đồng bộ va chạm.
 - Hoạt ảnh Roll và Block hiển thị ở góc nhìn thứ ba và đồng bộ trong multiplayer qua packet; cần thử trực tiếp với nhân vật.
 - B để mở Buff; V để mở Spell/Sacrifile. Phím 6/7/8 dùng Spell; 9 dùng Sacrifile.
+
+## Chỉnh Roll v0.12.2
+Hitbox thật 0,6 × 0,6 block khi lăn, giữ pose đi lại bình thường (không ép SWIMMING) nhằm tránh hiển thị nhân vật nằm xuyên mặt đất. Đồng bộ client/server và khôi phục sau 0,5 giây. Cần kiểm chứng với gameplay 3rd-person và multiplayer.

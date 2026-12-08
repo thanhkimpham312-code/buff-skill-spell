@@ -2,7 +2,7 @@
 
 Cập nhật: 2026-12-07. Tài liệu ghi lại các quyết định đã duyệt; tình trạng triển khai thực tế xem README.
 
-## BUFF — 13 loại đã duyệt
+## BUFF — 14 loại đã duyệt
 
 ### 4 loại người chơi yêu cầu ban đầu
 1. **Máu tối đa (Max Health):** tăng giới hạn máu.
@@ -20,6 +20,7 @@ Cập nhật: 2026-12-07. Tài liệu ghi lại các quyết định đã duyệ
 11. **Precision:** tăng sát thương đòn chí mạng.
 12. **Lifesteal:** hồi máu dựa trên sát thương gây ra.
 13. **Resistance:** giảm thời gian chịu hiệu ứng bất lợi.
+14. **Endurance:** giảm 6% hao thể lực do vận động mỗi cấp, cấp 5 giảm 30%.
 
 ## SPELL bị động — không thuộc Buff
 - **Berserker:** tấn công liên tục tích lũy sức mạnh, ngắt chuỗi quá lâu làm mất cộng dồn.
@@ -59,3 +60,9 @@ Cập nhật: 2026-12-07. Tài liệu ghi lại các quyết định đã duyệ
 - Aura nằm ngoài dự án này; sẽ được phát triển ở một mod khác.
 
 **Lưu ý:** không tự chuyển đặc tính Skill hoặc Spell bị động trở lại hệ Buff.
+
+## Quyết định v0.12.2 ngày 08/12/2026
+- Chấp thuận Buff Endurance (+1, tổng 14).
+- Giới hạn mana tối đa ở 1000, tốc độ hồi ở 20 mana/giây.
+- Roll phải giảm hitbox thật nhưng không được lún xuống đất; hủy thủ thuật ép pose SWIMMING, thay bằng thay đổi kích thước collision.
+- Chưa chấp thuận thêm Spell/Sacrifle ngoài bộ đã duyệt.

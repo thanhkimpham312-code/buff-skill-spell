@@ -157,5 +157,7 @@
   "itemGroup.buff_skill_spell.arcane_books": "Sách Spell & Sacrifile",
   "spell.buff_skill_spell.way_off": "The Way: Đã tắt. Đường đá đã tạo vẫn tồn tại.",
   "spell.buff_skill_spell.way_empty": "The Way tự tắt vì hết mana.",
-  "gui.buff_skill_spell.equipped_three": "3 SPELL ĐANG TRANG BỊ"
+  "gui.buff_skill_spell.equipped_three": "3 SPELL ĐANG TRANG BỊ",
+  "buff.buff_skill_spell.endurance": "Bền bỉ",
+  "buff.info.buff_skill_spell.endurance": "Giảm 6% tiêu hao thể lực/cấp khi vận động"
 }

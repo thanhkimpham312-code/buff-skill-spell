@@ -19,8 +19,11 @@ Mỗi Buff có **5 cấp**. XP là **điểm XP**, không phải cấp kinh nghi
 | Precision | +4% sát thương khi đánh lúc rơi | +20% |
 | Lifesteal | +1% sát thương cận chiến chuyển thành HP | +5% |
 | Resistance | -6% thời lượng hiệu ứng có hại khi áp dụng | -30% |
+| Endurance | -6% hao thể lực trong vận động | -30% |
 
 Cấp Buff được lưu riêng cho từng người chơi, giữ qua lần chết và lần đăng nhập tiếp theo. Nâng cấp và trừ XP được máy chủ xác nhận. Buff không cấp sức mạnh sáng tạo, không thêm chiêu Skill/Spell mới.
 
 **Giới hạn:** Precision dùng trạng thái tấn công lúc rơi để nhận diện đòn chí mạng; cần thử trong game để so khớp mọi trường hợp vanilla. Resistance không rút ngắn hiệu ứng xấu đã có trước khi nâng cấp và không ảnh hưởng sát thương tức thời. Lifesteal dựa trên sát thương thực nhận từ các đòn cận chiến.
 
+
+**Cập nhật v0.12.2:** Endurance giảm exhaustion lúc chạy/bơi/nhảy hoặc đang chuyển động. Không làm rẻ Block. Thêm sau Buff cũ để không thay đổi chỉ số mạng của 13 Buff đã có.

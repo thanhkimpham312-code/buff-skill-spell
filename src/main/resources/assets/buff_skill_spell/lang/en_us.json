@@ -157,5 +157,7 @@
   "itemGroup.buff_skill_spell.arcane_books": "Spell & Sacrifile Books",
   "spell.buff_skill_spell.way_off": "The Way: OFF. Existing stone remains.",
   "spell.buff_skill_spell.way_empty": "The Way stopped: insufficient mana.",
-  "gui.buff_skill_spell.equipped_three": "3 EQUIPPED SPELLS"
+  "gui.buff_skill_spell.equipped_three": "3 EQUIPPED SPELLS",
+  "buff.buff_skill_spell.endurance": "Endurance",
+  "buff.info.buff_skill_spell.endurance": "-6% food exhaustion per level while moving"
 }

@@ -13,7 +13,7 @@
 - Không có Spell nào được mở khóa sẵn. Tất cả 18 Spell, kể cả bị động, đều cần **sách ma pháp** tương ứng.
 - Sách ma pháp có 70% cơ hội xuất hiện trong các **rương loot công trình** có đường dẫn loot table `*/chests/*` (bao gồm vanilla và mod khác dùng quy ước chests/) (đền, hầm mỏ, thành cổ, làng, pháo đài, v.v.); các structure không có rương loot không thể đảm bảo có sách.
 - Dùng chuột phải sách để học. Sách đã học không bị tiêu thụ lại. Trạng thái học và mana lưu lại khi chết/đăng nhập.
-- Mana cơ sở: **100**, **nhân đôi ×2 mana tối đa** với mỗi Spell đã học, cả bị động. Hồi cơ sở **5 mana/giây**, **nhân ×1,5** với mỗi Spell đã học. Số lượng tối đa 18 Spell cho 26.214.400 mana trước khi trừ giá Sacrifile.
+- Mana cơ sở: **100**, **nhân đôi ×2 mana tối đa** với mỗi Spell đã học, cả bị động. Hồi cơ sở **5 mana/giây**, **nhân ×1,5** với mỗi Spell đã học nhưng **không quá 20 mana/giây**. Số lượng tối đa 18 Spell nhưng mana được chặn tại **1000** trước khi trừ giá Sacrifile.
 - Thanh mana **dài và mảnh phía trên hotbar**. Nhấn **V** mở menu trang bị **3 Spell (kể cả bị động)**. Nhấn **6, 7, 8** để thi triển trực tiếp Spell ở ô tương ứng (ô 1, 2, 3); thứ tự ô là thứ tự trang bị, không theo danh sách tên Spell. Spell bị động tự hoạt động khi chiếm ô. **Double Jump:** phải học và trang bị, bấm Space lần thứ hai trên không (hoặc bấm phím 6/7/8 tương ứng), tiêu 12 mana. Những Spell đã học nhưng chưa trang bị không hoạt động.
 - Skill vẫn dùng 1–5, menu Buff **B**, menu trang bị Spell & Sacrifile **V**, thi triển Sacrifile **9**. Phím 1–9 có thể trùng lựa chọn ô hotbar vanilla.
 
@@ -71,3 +71,7 @@ Bảng V kiểu thành tựu hiển thị 18 Spell/5 Sacrifile, 3 ô Spell và 1
 ## Thay đổi v0.12.1
 
 - Tăng hồi mana khi chưa học Spell lên **5 mana/giây** (0,25 mana/tick), từ 1,6; mỗi Spell đã học vẫn nhân tốc độ hồi ×1,5. Không thay đổi mana tối đa.
+
+## Giới hạn v0.12.2
+- Mana tối đa: **1000** trước các hình phạt từ Sacrifle. Sau 0–4 Spell đã học: 100/200/400/800/1000.
+- Hồi mana: tối đa **20/giây**, bắt đầu từ 5/giây và tăng ×1,5 theo số Spell đã học. Chi phí mỗi phép không đổi.
