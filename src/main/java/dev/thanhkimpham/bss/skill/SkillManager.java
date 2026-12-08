@@ -16,7 +16,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.Vec3;
 
@@ -65,6 +64,7 @@ public final class SkillManager {
     public static void clear(ServerPlayer player) {
         CombatState state=STATES.remove(player.getUUID());
         if(state!=null&&state.guardExpires>=0)animate(player,4,false);
+        if(state!=null&&state.rollExpires>=0)player.refreshDimensions();
     }
 
     /** The server decides when the player uses the lowered, real collision box. */
@@ -133,10 +133,9 @@ public final class SkillManager {
             case BACKSTEP -> impulse(player, 0.83, true);
             case ROLL -> {
                 state.rollExpires = now + ROLL_HITBOX_TICKS - 1;
-                // The swimming/crawling pose is 0.6 blocks high instead of the
-                // standing player's 1.8. setPose updates collision immediately;
-                // PlayerRollPoseMixin keeps the pose for the rest of the roll.
-                player.setPose(Pose.SWIMMING);
+                // Lower the real collision dimensions, but do not force the
+                // swimming pose (it makes the rolling model clip through ground).
+                player.refreshDimensions();
                 animate(player,3,true);
                 impulse(player, 1.02, false);
                 state.dodgeExpires = now + 9;
@@ -258,7 +257,12 @@ public final class SkillManager {
      */
     public static void tick(ServerPlayer player) {
         CombatState state = STATES.get(player.getUUID());
-        if (state == null || state.automaticCounterTarget == null
+        if (state == null) return;
+        if (state.rollExpires >= 0 && player.tickCount > state.rollExpires) {
+            state.rollExpires = -1;
+            player.refreshDimensions();
+        }
+        if (state.automaticCounterTarget == null
                 || player.tickCount < state.automaticCounterAt) return;
 
         LivingEntity target = state.automaticCounterTarget;

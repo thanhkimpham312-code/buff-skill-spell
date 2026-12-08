@@ -66,7 +66,8 @@ public final class ManaManager {
   int n=0;for(SpellType s:SpellType.values())if(knows(p,s))n++;return n;
  }
  public static float maximum(ServerPlayer p){
-  float base=(float)(100d*Math.pow(2d,count(p))); // 2x per learned Spell
+  // 2x per learned spell, capped before Sacrifle penalties.
+  float base=(float)Math.min(1000d,100d*Math.pow(2d,count(p)));
   // The World Splitter pact taxes maximum mana instead of maximum health.
   if(SacrifleManager.equipped(p,SacrifleType.WORLD_SPLITTER))base*=0.75f;
   if(p.level().getGameTime()<p.getAttachedOrElse(
@@ -116,7 +117,7 @@ public final class ManaManager {
   if(!p.isAlive())return;
   float max=maximum(p),now=mana(p);
   if(now<max){
-   float regen=(float)(5.0d*Math.pow(1.5d,count(p))/20d);
+   float regen=(float)(Math.min(20d,5.0d*Math.pow(1.5d,count(p)))/20d);
    p.setAttached(SpellData.MANA,Math.min(max,now+regen));
   }
   if(p.tickCount%10==0)sync(p);

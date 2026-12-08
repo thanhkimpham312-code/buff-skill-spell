@@ -22,7 +22,8 @@ public final class BuffScreen extends Screen {
         Items.GOLDEN_APPLE,Items.GHAST_TEAR,Items.GLISTERING_MELON_SLICE,
         Items.NETHERITE_AXE,Items.IRON_CHESTPLATE,Items.DIAMOND_SWORD,
         Items.CLOCK,Items.FEATHER,Items.SHIELD,Items.PHANTOM_MEMBRANE,
-        Items.SPECTRAL_ARROW,Items.FERMENTED_SPIDER_EYE,Items.TOTEM_OF_UNDYING
+        Items.SPECTRAL_ARROW,Items.FERMENTED_SPIDER_EYE,Items.TOTEM_OF_UNDYING,
+        Items.COOKED_BEEF
     };
     private static int xp;
     private static boolean synced;

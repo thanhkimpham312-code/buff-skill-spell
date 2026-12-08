@@ -14,7 +14,8 @@ public enum BuffType {
     FEATHERFALL("featherfall"),
     PRECISION("precision"),
     LIFESTEAL("lifesteal"),
-    RESISTANCE("resistance");
+    RESISTANCE("resistance"),
+    ENDURANCE("endurance");
 
     public static final int MAX_LEVEL = 5;
     private final String id;
