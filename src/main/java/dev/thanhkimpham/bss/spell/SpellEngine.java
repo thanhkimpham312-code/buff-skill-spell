@@ -25,6 +25,9 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.block.Blocks;
@@ -42,16 +45,26 @@ public final class SpellEngine {
 
     private record StoredHit(LivingEntity target,float damage,long at){}
     private record FrozenShot(Projectile entity,Vec3 velocity,boolean noGravity,long until){}
+    private record TimedPosition(Vec3 pos,net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dim){}
+    private record DebtTarget(UUID target,long expires,Vec3 lastPos){}
+
     private static final class State {
         final long[] cooldowns=new long[SpellType.values().length];
-        final ArrayDeque<Vec3> positions=new ArrayDeque<>();
+        final ArrayDeque<TimedPosition> positions=new ArrayDeque<>();
         final List<StoredHit> echoHits=new ArrayList<>();
         final List<StoredHit> delayedHits=new ArrayList<>();
         final List<FrozenShot> frozenShots=new ArrayList<>();
         LivingEntity lastAttacked;
         float lastDamage;
         long lastAttackTick=-9999;
-        long frictionUntil,rainUntil,illusionUntil,lineUntil,momentumUntil,delayedUntil,timeDebtEnd;
+        long frictionUntil,rainUntil,illusionUntil,lineUntil,delayedUntil,timeDebtEnd;
+        long trapUntil,shadowUntil;
+        Vec3 trapCenter,slipVelocity;
+        UUID shadowTarget;
+        Vec3 lastShadowPos;
+        final Map<UUID,Long> trapReturnCooldown=new HashMap<>();
+        final Map<UUID,Long> shadowSlowCooldown=new HashMap<>();
+        final List<ArmorStand> illusions=new ArrayList<>();
         boolean wayActive;
         Vec3 rainCenter;
         net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> rainDimension;
@@ -60,6 +73,7 @@ public final class SpellEngine {
         int berserkerCombo;
         long berserkerLast=-99999;
         Vec3 portalStart,portalEnd,lineCenter,lineNormal;
+        net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> portalDimension;
         long portalUntil,portalCooldown;
         LivingEntity linkedA,linkedB;
         long linkUntil;
@@ -82,6 +96,7 @@ public final class SpellEngine {
     }
     public static void clear(ServerPlayer p){
         State state=STATES.remove(p.getUUID());
+        if(state!=null)for(ArmorStand decoy:state.illusions)if(decoy.isAlive())decoy.discard();
         if(state!=null)for(FrozenShot shot:state.frozenShots){
             if(shot.entity.isAlive()){
                 shot.entity.setDeltaMovement(shot.velocity);
@@ -144,7 +159,7 @@ public final class SpellEngine {
             return;
         }
         boolean secondPortal=spell==SpellType.SPACE_STITCH&&s.portalStart!=null&&s.portalEnd==null;
-        boolean releaseMomentum=spell==SpellType.MOMENTUM_BANK&&s.momentumUntil>now;
+        boolean releaseMomentum=spell==SpellType.MOMENTUM_BANK&&s.momentumUntil>0;
         if(!secondPortal&&!releaseMomentum&&now<s.cooldowns[spell.ordinal()]){
             p.displayClientMessage(Component.translatable("spell.buff_skill_spell.cooldown_seconds",
                 Math.max(1,(s.cooldowns[spell.ordinal()]-now+19)/20)),true);return;
@@ -189,8 +204,37 @@ public final class SpellEngine {
                 particles(level,s.linkedA.position(),ParticleTypes.ENCHANT,15);
                 particles(level,s.linkedB.position(),ParticleTypes.ENCHANT,15);
             }
-            case ZERO_FRICTION -> {s.frictionUntil=now+160;particles(level,p.position(),ParticleTypes.CLOUD,20);}
-            case FALSE_REALITY -> {s.illusionUntil=now+160;particles(level,p.position(),ParticleTypes.PORTAL,30);}
+            case ZERO_FRICTION -> {
+                s.frictionUntil=now+160;
+                s.slipVelocity=p.getDeltaMovement().multiply(1,0,1);
+                particles(level,p.position(),ParticleTypes.CLOUD,30);
+            }
+            case FALSE_REALITY -> {
+                for(ArmorStand old:s.illusions)if(old.isAlive())old.discard();
+                s.illusions.clear();
+                s.illusionUntil=now+160;
+                // Three real living decoys, wearing the caster's actual armor
+                // and weapon, rather than only a cloud of particles.
+                for(int i=0;i<3;i++){
+                    double angle=i*Math.PI*2.0/3.0;
+                    ArmorStand decoy=new ArmorStand(level,p.getX()+Math.cos(angle)*2.5,
+                        p.getY(),p.getZ()+Math.sin(angle)*2.5);
+                    decoy.setNoGravity(true);
+                    decoy.setInvulnerable(true);
+                    decoy.setNoBasePlate(true);
+                    decoy.setShowArms(true);
+                    decoy.setCustomName(p.getName().copy());
+                    for(EquipmentSlot slot:new EquipmentSlot[]{EquipmentSlot.HEAD,
+                        EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET,
+                        EquipmentSlot.MAINHAND,EquipmentSlot.OFFHAND}){
+                        ItemStack worn=p.getItemBySlot(slot);
+                        if(!worn.isEmpty())decoy.setItemSlot(slot,worn.copy());
+                    }
+                    level.addFreshEntity(decoy);
+                    s.illusions.add(decoy);
+                }
+                particles(level,p.position(),ParticleTypes.REVERSE_PORTAL,75);
+            }
             case IMPOSSIBLE_RAIN -> {
                 // The storm is anchored to the casting position, not the moving player.
                 s.rainCenter=p.position();
@@ -199,11 +243,12 @@ public final class SpellEngine {
                 particles(level,s.rainCenter,ParticleTypes.SPLASH,40);
             }
             case REWIND -> {
-                if(s.positions.size()<8)return failure(p);
-                Vec3 dest=s.positions.peekFirst();
-                if(dest==null||!safe(level,dest))return failure(p);
-                teleport(p,level,dest);p.fallDistance=0;
-                particles(level,dest,ParticleTypes.END_ROD,25);
+                if(s.positions.size()<60)return failure(p); // 60 snapshots at 5 ticks = 15s.
+                TimedPosition target=s.positions.peekFirst();
+                if(target==null||target.dim()!=level.dimension()||!safe(level,target.pos()))
+                    return failure(p);
+                teleport(p,level,target.pos());p.fallDistance=0;
+                particles(level,target.pos(),ParticleTypes.END_ROD,50);
             }
             case THE_WAY -> {
                 s.wayActive=true;
@@ -214,24 +259,34 @@ public final class SpellEngine {
                 }
             }
             case SPACE_STITCH -> {
-                if(s.portalStart==null||s.portalEnd!=null){
-                    s.portalStart=p.position();s.portalEnd=null;s.portalUntil=now+600;
+                if(s.portalStart==null||s.portalEnd!=null
+                        ||s.portalDimension!=level.dimension()){
+                    s.portalStart=p.position();
+                    s.portalEnd=null;
+                    s.portalDimension=level.dimension();
+                    s.portalUntil=now+600;
                 }else{
-                    if(p.position().distanceToSqr(s.portalStart)<4)return failure(p);
-                    s.portalEnd=p.position();s.portalUntil=now+400;
+                    if(p.position().distanceToSqr(s.portalStart)<9)return failure(p);
+                    s.portalEnd=p.position();
+                    s.portalUntil=now+1200; // Two-way gates for 60 seconds.
+                    s.portalCooldown=now+12; // Prevent instant bounce after placing end.
                 }
-                particles(level,p.position(),ParticleTypes.PORTAL,40);
+                particles(level,p.position(),ParticleTypes.REVERSE_PORTAL,120);
+                particles(level,p.position(),ParticleTypes.END_ROD,55);
             }
             case TIME_DEBT -> {
                 p.addEffect(new MobEffectInstance(MobEffects.SPEED,140,2));
                 s.timeDebtEnd=now+140;
             }
             case MOMENTUM_BANK -> {
-                if(s.momentumUntil>now){
+                if(s.momentumUntil>0){
                     shockwave(p,level,s);
                     s.momentumUntil=0;
                     s.cooldowns[type.ordinal()]=now+type.cooldownTicks;
-                }else{s.momentumUntil=now+120;s.storedMomentum=0;}
+                }else{
+                    s.momentumUntil=Long.MAX_VALUE; // No timer; only movement drains mana.
+                    s.storedMomentum=0;
+                }
             }
             case POSITION_SWAP -> {
                 LivingEntity target=lookTarget(p,12);
@@ -246,6 +301,20 @@ public final class SpellEngine {
                 s.lineCenter=p.position();s.lineNormal=p.getLookAngle().multiply(1,0,1).normalize();
                 s.lineUntil=now+180;
                 particles(level,p.position(),ParticleTypes.ENCHANT,30);
+            }
+            case NO_OUTSIDE -> {
+                s.trapCenter=p.position();
+                s.trapUntil=now+120;
+                s.trapReturnCooldown.clear();
+                particles(level,s.trapCenter,ParticleTypes.ENCHANT,80);
+            }
+            case SHADOW_DEBT -> {
+                LivingEntity target=lookTarget(p,12);
+                if(target==null)return failure(p);
+                s.shadowTarget=target.getUUID();
+                s.lastShadowPos=target.position();
+                s.shadowUntil=now+100;
+                particles(level,target.position(),ParticleTypes.SMOKE,40);
             }
             default -> {return false;}
         }
@@ -305,13 +374,18 @@ public final class SpellEngine {
         return insufficient?-1:changed;
     }
     private static void shockwave(ServerPlayer p,ServerLevel level,State s){
-        float damage=(float)Math.min(8,2+s.storedMomentum*0.10);
-        for(LivingEntity e:nearby(p,5)){
+        // The longer the player moved while banking, the wider and stronger the burst.
+        double radius=Math.min(48,4+Math.sqrt(Math.max(0,s.storedMomentum))*1.5);
+        float damage=(float)Math.min(1000,3+s.storedMomentum*0.55);
+        for(LivingEntity e:nearby(p,radius)){
             e.hurtServer(level,p.damageSources().playerAttack(p),damage);
             Vec3 away=e.position().subtract(p.position()).multiply(1,0,1).normalize();
-            e.push(away.x*1.3,0.3,away.z*1.3);
+            e.push(away.x*2.0,0.5,away.z*2.0);
         }
-        particles(level,p.position(),ParticleTypes.EXPLOSION,8);
+        level.sendParticles(ParticleTypes.EXPLOSION_EMITTER,p.getX(),p.getY()+0.4,p.getZ(),
+            2,0.5,0.2,0.5,0.02);
+        level.sendParticles(ParticleTypes.END_ROD,p.getX(),p.getY()+1,p.getZ(),
+            (int)Math.min(180,30+radius*3),radius*0.55,1.0,radius*0.55,0.12);
     }
 
     /** Called from the logical server tick, once per connected player. */
@@ -322,8 +396,8 @@ public final class SpellEngine {
             s.linkUntil=0;s.linkedA=null;s.linkedB=null;
         }
         if(now%5==0){
-            if(s.positions.size()>=20)s.positions.removeFirst();
-            s.positions.addLast(p.position());
+            if(s.positions.size()>=60)s.positions.removeFirst();
+            s.positions.addLast(new TimedPosition(p.position(),p.level().dimension()));
         }
         if(s.wayActive){
             if(!p.isAlive()||!ManaManager.equipped(p,SpellType.THE_WAY)){
@@ -334,20 +408,51 @@ public final class SpellEngine {
                 error(p,"spell.buff_skill_spell.way_empty");
             }
         }
-        if(s.momentumUntil>now)s.storedMomentum=Math.min(50,s.storedMomentum+p.getDeltaMovement().horizontalDistance());
-        if(s.momentumUntil==now&&p.level() instanceof ServerLevel level){
-            shockwave(p,level,s);s.momentumUntil=0;
+        if(s.momentumUntil>0 && p.level() instanceof ServerLevel level){
+            double travelled=Math.min(5,p.getDeltaMovement().horizontalDistance());
+            if(travelled>0.004){
+                // Cost grows with accumulated travel, never with elapsed time.
+                float cost=(float)(travelled*(1.0+s.storedMomentum/15.0));
+                float available=ManaManager.mana(p);
+                if(available<=cost){
+                    if(available>0)ManaManager.spendFraction(p,available);
+                    s.storedMomentum+=travelled;
+                    shockwave(p,level,s);
+                    s.momentumUntil=0;
+                    s.cooldowns[SpellType.MOMENTUM_BANK.ordinal()]=now+
+                        SpellType.MOMENTUM_BANK.cooldownTicks;
+                    ManaManager.sync(p);
+                }else{
+                    ManaManager.spendFraction(p,cost);
+                    s.storedMomentum+=travelled;
+                }
+            }
+            if(s.momentumUntil>0 && ManaManager.mana(p)<=0.001f){
+                shockwave(p,level,s);
+                s.momentumUntil=0;
+                s.cooldowns[SpellType.MOMENTUM_BANK.ordinal()]=now+
+                    SpellType.MOMENTUM_BANK.cooldownTicks;
+            }
         }
         if(s.timeDebtEnd==now)p.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,140,1));
         if(now-s.berserkerLast>60)s.berserkerCombo=0;
         if(p.level() instanceof ServerLevel level){
-            if(s.frictionUntil>now&&now%2==0){
-                for(LivingEntity e:nearby(p,6)){
-                    Vec3 v=e.getDeltaMovement();
-                    e.setDeltaMovement(v.x*1.13,v.y,v.z*1.13);
-                    e.hurtMarked=true;
+            if(s.frictionUntil>now){
+                // Zero Friction applies to the caster, not nearby enemies.
+                // Preserve existing horizontal momentum after vanilla ground drag.
+                Vec3 v=p.getDeltaMovement();
+                Vec3 flat=new Vec3(v.x,0,v.z);
+                if(flat.horizontalDistanceSqr()>0.003){
+                    if(s.slipVelocity==null||flat.lengthSqr()>s.slipVelocity.lengthSqr())
+                        s.slipVelocity=flat;
                 }
-            }
+                if(s.slipVelocity!=null&&s.slipVelocity.horizontalDistanceSqr()>0.003
+                        &&p.onGround()&&!p.horizontalCollision){
+                    p.setDeltaMovement(s.slipVelocity.x,v.y,s.slipVelocity.z);
+                    p.hurtMarked=true;
+                    if(now%5==0)p.connection.send(new ClientboundSetEntityMotionPacket(p));
+                }
+            }else s.slipVelocity=null;
             if(s.rainUntil>now&&s.rainCenter!=null
                   &&level.dimension()==s.rainDimension){
                 Vec3 center=s.rainCenter;
@@ -378,16 +483,62 @@ public final class SpellEngine {
                 }
             }
             if(s.illusionUntil>now&&now%4==0){
-                // Temporarily interrupt hostile targeting while illusion afterimages orbit.
+                for(int i=0;i<s.illusions.size();i++){
+                    ArmorStand decoy=s.illusions.get(i);
+                    if(!decoy.isAlive())continue;
+                    double angle=now*0.075+i*Math.PI*2/3;
+                    Vec3 destination=p.position().add(Math.cos(angle)*2.5,0,Math.sin(angle)*2.5);
+                    // Only move the hologram through free space; don't pass through walls.
+                    if(safe(level,destination))
+                        decoy.teleportTo(level,destination.x,destination.y,destination.z,
+                            Set.of(),p.getYRot(),p.getXRot(),false);
+                    level.sendParticles(ParticleTypes.REVERSE_PORTAL,
+                        decoy.getX(),decoy.getY()+1,decoy.getZ(),12,0.25,0.8,0.25,0.03);
+                }
                 for(LivingEntity e:nearby(p,8)){
-                    if(e instanceof Mob mob&&mob.getTarget()==p)mob.setTarget(null);
+                    if(e instanceof Mob mob&&mob.getTarget()==p&&!s.illusions.isEmpty()){
+                        ArmorStand decoy=s.illusions.get((int)(now/4%s.illusions.size()));
+                        if(decoy.isAlive())mob.setTarget(decoy);
+                    }
                 }
-                // Spectral afterimages at three offset positions; harmless visual decoys.
-                for(int i=0;i<3;i++){
-                    double angle=(now*0.08+i*Math.PI*2/3);
-                    level.sendParticles(ParticleTypes.PORTAL,p.getX()+Math.cos(angle)*2,
-                        p.getY()+1,p.getZ()+Math.sin(angle)*2,13,0.18,0.7,0.18,0.01);
+            }else if(!s.illusions.isEmpty()){
+                for(ArmorStand decoy:s.illusions)if(decoy.isAlive())decoy.discard();
+                s.illusions.clear();
+            }
+            if(s.trapUntil>now&&s.trapCenter!=null){
+                Vec3 center=s.trapCenter;
+                if(now%4==0){
+                    for(int i=0;i<32;i++){
+                        double a=i*Math.PI*2/32;
+                        level.sendParticles(ParticleTypes.ENCHANT,
+                           center.x+Math.cos(a)*7,center.y+0.45,center.z+Math.sin(a)*7,
+                           3,0.1,0.35,0.1,0.0);
+                    }
                 }
+                for(LivingEntity e:level.getEntitiesOfClass(LivingEntity.class,
+                        new AABB(center,center).inflate(11),target->target!=p&&target.isAlive())){
+                    if(e.position().distanceToSqr(center)<=49)continue;
+                    long prior=s.trapReturnCooldown.getOrDefault(e.getUUID(),-9999L);
+                    if(now-prior<100)continue;
+                    if(!safe(level,center))continue;
+                    teleport(e,level,center);
+                    e.fallDistance=0;
+                    s.trapReturnCooldown.put(e.getUUID(),now);
+                    particles(level,center,ParticleTypes.REVERSE_PORTAL,25);
+                }
+            }
+            if(s.shadowUntil>now&&s.shadowTarget!=null){
+                Entity entity=level.getEntity(s.shadowTarget);
+                if(entity instanceof LivingEntity target&&target.isAlive()){
+                    Vec3 pos=target.position();
+                    if(s.lastShadowPos!=null&&pos.distanceToSqr(s.lastShadowPos)>0.003){
+                        if(now%2==0)level.sendParticles(ParticleTypes.SMOKE,
+                            s.lastShadowPos.x,s.lastShadowPos.y+0.1,s.lastShadowPos.z,
+                            14,0.15,0.1,0.15,0.02);
+                        target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,15,1));
+                    }
+                    s.lastShadowPos=pos;
+                }else s.shadowUntil=0;
             }
             if(s.lineUntil>now&&now%3==0&&s.lineCenter!=null){
                 Vec3 direction=new Vec3(-s.lineNormal.z,0,s.lineNormal.x);
@@ -404,18 +555,26 @@ public final class SpellEngine {
                     }
                 }
             }
-            if(s.portalEnd!=null&&s.portalStart!=null&&s.portalUntil>now&&now%6==0){
-                particles(level,s.portalStart,ParticleTypes.PORTAL,12);
-                particles(level,s.portalEnd,ParticleTypes.PORTAL,12);
-            }
-            if(s.portalEnd!=null&&s.portalStart!=null&&s.portalUntil>now&&now>=s.portalCooldown){
-                for(LivingEntity e:level.getEntitiesOfClass(LivingEntity.class,
-                    new AABB(s.portalStart,s.portalStart).inflate(1.2),Entity::isAlive)){
-                    if(safe(level,s.portalEnd)){teleport(e,level,s.portalEnd);s.portalCooldown=now+30;}
+            if(s.portalEnd!=null&&s.portalStart!=null&&s.portalUntil>now
+                    &&s.portalDimension==level.dimension()){
+                if(now%3==0){
+                    portalParticles(level,s.portalStart);
+                    portalParticles(level,s.portalEnd);
                 }
-                for(LivingEntity e:level.getEntitiesOfClass(LivingEntity.class,
-                    new AABB(s.portalEnd,s.portalEnd).inflate(1.2),Entity::isAlive)){
-                    if(safe(level,s.portalStart)){teleport(e,level,s.portalStart);s.portalCooldown=now+30;}
+                // Owner-only: no instant A->B->A bounce in the same tick.
+                if(now>=s.portalCooldown){
+                    Vec3 from=null,to=null;
+                    if(p.position().distanceToSqr(s.portalStart)<1.6*1.6){
+                        from=s.portalStart;to=s.portalEnd;
+                    }else if(p.position().distanceToSqr(s.portalEnd)<1.6*1.6){
+                        from=s.portalEnd;to=s.portalStart;
+                    }
+                    if(from!=null&&safe(level,to)){
+                        teleport(p,level,to);
+                        p.fallDistance=0;
+                        s.portalCooldown=now+30;
+                        portalParticles(level,to);
+                    }
                 }
             }
             Iterator<FrozenShot> shotIt=s.frozenShots.iterator();
@@ -446,7 +605,18 @@ public final class SpellEngine {
         if(s.rainUntil>0&&now>=s.rainUntil){
             s.rainCenter=null;s.rainDimension=null;s.rainUntil=0;
         }
-        if(s.portalUntil>0&&now>=s.portalUntil){s.portalStart=null;s.portalEnd=null;s.portalUntil=0;}
+        if(s.portalUntil>0&&(now>=s.portalUntil
+            ||(s.portalDimension!=null&&s.portalDimension!=p.level().dimension()))){
+            s.portalStart=null;s.portalEnd=null;s.portalUntil=0;s.portalDimension=null;
+        }
+    }
+
+    private static void portalParticles(ServerLevel level,Vec3 at){
+        // Wide, dense vertical cylinder so both portal entrances remain obvious.
+        level.sendParticles(ParticleTypes.REVERSE_PORTAL,at.x,at.y+1.0,at.z,
+            70,0.65,0.85,0.65,0.04);
+        level.sendParticles(ParticleTypes.END_ROD,at.x,at.y+1.0,at.z,
+            32,0.55,0.9,0.55,0.02);
     }
 
     /** Called before damage. True means vanilla damage remains enabled. */
@@ -455,7 +625,7 @@ public final class SpellEngine {
                 &&amount>=victim.getHealth()&&amount>0){
             long now=victim.level().getGameTime();
             long last=victim.getAttachedOrElse(SpellData.UNDYING_LAST,-18000L);
-            if(now-last>=UNDYING_COOLDOWN&&victim.getRandom().nextFloat()<0.35f){
+            if(now-last>=UNDYING_COOLDOWN){
                 victim.setAttached(SpellData.UNDYING_LAST,now);
                 victim.setHealth(1f);
                 victim.displayClientMessage(Component.translatable("spell.buff_skill_spell.undying_proc"),true);

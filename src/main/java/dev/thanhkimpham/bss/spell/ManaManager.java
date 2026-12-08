@@ -68,10 +68,7 @@ public final class ManaManager {
  public static float maximum(ServerPlayer p){
   // 2x per learned spell, capped before Sacrifle penalties.
   float base=(float)Math.min(1000d,100d*Math.pow(2d,count(p)));
-  // The World Splitter pact taxes maximum mana instead of maximum health.
-  if(SacrifleManager.equipped(p,SacrifleType.WORLD_SPLITTER))base*=0.75f;
-  if(p.level().getGameTime()<p.getAttachedOrElse(
-      dev.thanhkimpham.bss.sacrifle.SacrifleData.FATE_MANA_LOCK,0L))base*=0.5f;
+  // Sacrifles are rare, but none imposes a mana/stat debt anymore.
   return base;
  }
  public static float mana(ServerPlayer p){
@@ -112,6 +109,12 @@ public final class ManaManager {
   if(cost<0||mana(p)<cost)return false;
   p.setAttached(SpellData.MANA,mana(p)-cost);
   sync(p);return true;
+ }
+ /** Movement-powered spells can charge fractional mana, without HUD spam. */
+ public static boolean spendFraction(ServerPlayer p,float amount){
+  if(amount<0f||!Float.isFinite(amount)||mana(p)+0.0001f<amount)return false;
+  p.setAttached(SpellData.MANA,Math.max(0f,mana(p)-amount));
+  return true;
  }
  public static void tick(ServerPlayer p){
   if(!p.isAlive())return;

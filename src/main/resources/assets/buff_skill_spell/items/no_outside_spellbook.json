@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "buff_skill_spell:item/no_outside_spellbook"
+  }
+}

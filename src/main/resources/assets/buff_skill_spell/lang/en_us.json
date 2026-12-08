@@ -159,5 +159,9 @@
   "spell.buff_skill_spell.way_empty": "The Way stopped: insufficient mana.",
   "gui.buff_skill_spell.equipped_three": "3 EQUIPPED SPELLS",
   "buff.buff_skill_spell.endurance": "Endurance",
-  "buff.info.buff_skill_spell.endurance": "-6% food exhaustion per level while moving"
+  "buff.info.buff_skill_spell.endurance": "-6% food exhaustion per level while moving",
+  "spell.buff_skill_spell.no_outside": "No Outside",
+  "item.buff_skill_spell.no_outside_spellbook": "Spellbook: No Outside",
+  "spell.buff_skill_spell.shadow_debt": "Shadow Debt",
+  "item.buff_skill_spell.shadow_debt_spellbook": "Spellbook: Shadow Debt"
 }

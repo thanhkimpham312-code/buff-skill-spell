@@ -5,7 +5,8 @@ public enum SpellType {
  IMPOSSIBLE_RAIN(30,240), REWIND(30,200), THE_WAY(0,60),
  DOUBLE_JUMP(12,0), SPACE_STITCH(36,300), TIME_DEBT(24,240),
  MOMENTUM_BANK(24,200), POSITION_SWAP(30,160), DELAYED_IMPACT(25,220),
- FORBIDDEN_LINE(28,220), BERSERKER(0,0), UNDYING_WILL(0,0);
+ FORBIDDEN_LINE(28,220), BERSERKER(0,0), UNDYING_WILL(0,0),
+ NO_OUTSIDE(50,360), SHADOW_DEBT(24,180);
  public final int manaCost, cooldownTicks;
  SpellType(int cost,int cooldown){manaCost=cost;cooldownTicks=cooldown;}
  public boolean passive(){return this==BERSERKER||this==UNDYING_WILL;}
