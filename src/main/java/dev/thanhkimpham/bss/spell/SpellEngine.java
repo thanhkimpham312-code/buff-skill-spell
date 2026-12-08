@@ -51,7 +51,10 @@ public final class SpellEngine {
         LivingEntity lastAttacked;
         float lastDamage;
         long lastAttackTick=-9999;
-        long wayUntil,frictionUntil,rainUntil,illusionUntil,lineUntil,momentumUntil,delayedUntil,timeDebtEnd;
+        long frictionUntil,rainUntil,illusionUntil,lineUntil,momentumUntil,delayedUntil,timeDebtEnd;
+        boolean wayActive;
+        Vec3 rainCenter;
+        net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> rainDimension;
         double storedMomentum;
         boolean usedDoubleJump,echoArmed,mirroringDamage;
         int berserkerCombo;
@@ -61,7 +64,12 @@ public final class SpellEngine {
         LivingEntity linkedA,linkedB;
         long linkUntil;
     }
-    private static State state(ServerPlayer p){return STATES.computeIfAbsent(p.getUUID(),u->new State());}
+    private static State state(ServerPlayer p){
+        State s=STATES.computeIfAbsent(p.getUUID(),u->new State());
+        // A respawn creates a new ServerPlayer whose tickCount starts at zero.
+        // Do not carry in-memory cooldown deadlines from a previous body.
+        return s;
+    }
     /** One remaining cooldown per spell in whole seconds, from the server. */
     public static String cooldowns(ServerPlayer p){
         State s=STATES.get(p.getUUID());
@@ -127,13 +135,21 @@ public final class SpellEngine {
         }
         State s=state(p);
         long now=p.tickCount;
+        // The Way is a persistent toggle. Turning it OFF is always free and immediate.
+        if(spell==SpellType.THE_WAY&&s.wayActive){
+            s.wayActive=false;
+            s.cooldowns[spell.ordinal()]=now+spell.cooldownTicks;
+            error(p,"spell.buff_skill_spell.way_off");
+            ManaManager.sync(p);
+            return;
+        }
         boolean secondPortal=spell==SpellType.SPACE_STITCH&&s.portalStart!=null&&s.portalEnd==null;
         boolean releaseMomentum=spell==SpellType.MOMENTUM_BANK&&s.momentumUntil>now;
         if(!secondPortal&&!releaseMomentum&&now<s.cooldowns[spell.ordinal()]){
             p.displayClientMessage(Component.translatable("spell.buff_skill_spell.cooldown_seconds",
                 Math.max(1,(s.cooldowns[spell.ordinal()]-now+19)/20)),true);return;
         }
-        int cost=(secondPortal||releaseMomentum)?0:spell.manaCost;
+        int cost=(secondPortal||releaseMomentum||spell==SpellType.THE_WAY)?0:spell.manaCost;
         if(ManaManager.mana(p)<cost){error(p,"spell.buff_skill_spell.no_mana");return;}
         if(!perform(p,spell,s,now))return;
         if(cost>0)ManaManager.spend(p,cost);
@@ -175,7 +191,13 @@ public final class SpellEngine {
             }
             case ZERO_FRICTION -> {s.frictionUntil=now+160;particles(level,p.position(),ParticleTypes.CLOUD,20);}
             case FALSE_REALITY -> {s.illusionUntil=now+160;particles(level,p.position(),ParticleTypes.PORTAL,30);}
-            case IMPOSSIBLE_RAIN -> {s.rainUntil=now+160;particles(level,p.position(),ParticleTypes.SPLASH,30);}
+            case IMPOSSIBLE_RAIN -> {
+                // The storm is anchored to the casting position, not the moving player.
+                s.rainCenter=p.position();
+                s.rainDimension=level.dimension();
+                s.rainUntil=now+160;
+                particles(level,s.rainCenter,ParticleTypes.SPLASH,40);
+            }
             case REWIND -> {
                 if(s.positions.size()<8)return failure(p);
                 Vec3 dest=s.positions.peekFirst();
@@ -183,7 +205,7 @@ public final class SpellEngine {
                 teleport(p,level,dest);p.fallDistance=0;
                 particles(level,dest,ParticleTypes.END_ROD,25);
             }
-            case THE_WAY -> {s.wayUntil=now+160;placeWay(p,level);}
+            case THE_WAY -> {s.wayActive=true;placeWay(p,level);}
             case SPACE_STITCH -> {
                 if(s.portalStart==null||s.portalEnd!=null){
                     s.portalStart=p.position();s.portalEnd=null;s.portalUntil=now+600;
@@ -251,21 +273,16 @@ public final class SpellEngine {
         level.sendParticles(type,v.x,v.y+1,v.z,count,0.4,0.8,0.4,0.05);
     }
     private static void placeWay(ServerPlayer p,ServerLevel level){
-        // Three-block-wide, permanent STONE path, even in mid-air. The owner
-        // explicitly allows it to overwrite buildings and existing terrain.
-        // Never overwrite unbreakable bedrock, command blocks or world borders.
+        // A permanent 3-wide stone trail: ALL blocks immediately beneath the
+        // caster are converted, even bedrock / building / liquids (requested).
+        // This is world-destructive: no structure or block protections.
         BlockPos center=BlockPos.containing(p.getX(),p.getY()-0.2,p.getZ());
         Vec3 look=p.getLookAngle();
         boolean movingAlongX=Math.abs(look.x)>=Math.abs(look.z);
         for(int side=-1;side<=1;side++){
             BlockPos pos=movingAlongX?center.offset(0,0,side):center.offset(side,0,0);
             if(level.isOutsideBuildHeight(pos)||!level.getWorldBorder().isWithinBounds(pos))continue;
-            if(level.getBlockState(pos).is(Blocks.BEDROCK)||
-               level.getBlockState(pos).is(Blocks.BARRIER)||
-               level.getBlockState(pos).is(Blocks.COMMAND_BLOCK)||
-               level.getBlockState(pos).is(Blocks.CHAIN_COMMAND_BLOCK)||
-               level.getBlockState(pos).is(Blocks.REPEATING_COMMAND_BLOCK))continue;
-            if(!level.getBlockState(pos).is(Blocks.STONE))
+             if(!level.getBlockState(pos).is(Blocks.STONE))
                 level.setBlock(pos,Blocks.STONE.defaultBlockState(),3);
         }
     }
@@ -290,7 +307,19 @@ public final class SpellEngine {
             if(s.positions.size()>=20)s.positions.removeFirst();
             s.positions.addLast(p.position());
         }
-        if(s.wayUntil>now&&p.isAlive()&&p.level() instanceof ServerLevel level)placeWay(p,level);
+        if(s.wayActive){
+            if(!p.isAlive()||!ManaManager.equipped(p,SpellType.THE_WAY)){
+                s.wayActive=false;
+            }else if(ManaManager.mana(p)<1f){
+                s.wayActive=false;
+                s.cooldowns[SpellType.THE_WAY.ordinal()]=now+SpellType.THE_WAY.cooldownTicks;
+                error(p,"spell.buff_skill_spell.way_empty");
+            }else if(p.level() instanceof ServerLevel world){
+                // One mana every two ticks: 10 mana/second continuously.
+                if(now%2==0)ManaManager.spend(p,1);
+                placeWay(p,world);
+            }
+        }
         if(s.momentumUntil>now)s.storedMomentum=Math.min(50,s.storedMomentum+p.getDeltaMovement().horizontalDistance());
         if(s.momentumUntil==now&&p.level() instanceof ServerLevel level){
             shockwave(p,level,s);s.momentumUntil=0;
@@ -305,10 +334,31 @@ public final class SpellEngine {
                     e.hurtMarked=true;
                 }
             }
-            if(s.rainUntil>now&&now%6==0){
-                for(LivingEntity e:nearby(p,6))e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,24,0));
-                level.sendParticles(ParticleTypes.SPLASH,p.getX(),p.getY()+4,p.getZ(),25,4,1,4,0.1);
-                level.sendParticles(ParticleTypes.END_ROD,p.getX(),p.getY()+1,p.getZ(),12,4,1,4,0.03);
+            if(s.rainUntil>now&&s.rainCenter!=null
+                  &&level.dimension()==s.rainDimension){
+                Vec3 center=s.rainCenter;
+                AABB storm=new AABB(center.x-5,center.y,center.z-5,
+                                    center.x+5,center.y+9,center.z+5);
+                for(LivingEntity e:level.getEntitiesOfClass(LivingEntity.class,storm,
+                    living->living.isAlive()&&living!=p)){
+                    double dx=e.getX()-center.x,dz=e.getZ()-center.z;
+                    if(dx*dx+dz*dz>25)continue;
+                    Vec3 motion=e.getDeltaMovement();
+                    // Continuous upward force (no lingering levitation status):
+                    // once the storm ends, normal gravity pulls them down.
+                    e.setDeltaMovement(motion.x*0.85,
+                        Math.min(0.65,Math.max(0.25,motion.y+0.16)),motion.z*0.85);
+                    e.fallDistance=0;
+                    e.hurtMarked=true;
+                }
+                if(now%2==0){
+                    // Blue droplets rise *from ground to sky* over a fixed 5-block radius.
+                    level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(
+                       new org.joml.Vector3f(0.20f,0.55f,1.0f),0.65f),
+                       center.x,center.y+0.2,center.z,85,4.5,0.10,4.5,0.30);
+                    level.sendParticles(ParticleTypes.SPLASH,
+                       center.x,center.y+0.15,center.z,28,4.5,0.05,4.5,0.35);
+                }
             }
             if(s.illusionUntil>now&&now%4==0){
                 // Temporarily interrupt hostile targeting while illusion afterimages orbit.
@@ -375,6 +425,9 @@ public final class SpellEngine {
                 s.delayedHits.clear();s.delayedUntil=0;
                 particles(level,p.position(),ParticleTypes.CRIT,22);
             }
+        }
+        if(s.rainUntil>0&&now>=s.rainUntil){
+            s.rainCenter=null;s.rainDimension=null;s.rainUntil=0;
         }
         if(s.portalUntil>0&&now>=s.portalUntil){s.portalStart=null;s.portalEnd=null;s.portalUntil=0;}
     }

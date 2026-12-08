@@ -2,6 +2,7 @@ package dev.thanhkimpham.bss;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -47,6 +48,7 @@ public final class BuffSkillSpellMod implements ModInitializer {
         PayloadTypeRegistry.playC2S().register(UpgradeBuffC2SPayload.ID, UpgradeBuffC2SPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(BuffStateS2CPayload.ID, BuffStateS2CPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(SkillActionC2SPayload.ID, SkillActionC2SPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(SkillMotionS2CPayload.ID, SkillMotionS2CPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(SpellActionC2SPayload.ID, SpellActionC2SPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(SpellStateS2CPayload.ID, SpellStateS2CPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(TimeStopC2SPayload.ID, TimeStopC2SPayload.CODEC);
@@ -86,6 +88,18 @@ public final class BuffSkillSpellMod implements ModInitializer {
             ManaManager.clear(handler.player);
             TimeStopManager.onDisconnect(handler.player);
             SacrifleEngine.onDisconnect(handler.player);
+        });
+
+        // Respawn replaces the player object but keeps its UUID. Reset all
+        // transient timers, so 8-second cooldowns cannot become 500+ seconds.
+        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer,newPlayer,alive)->{
+            SkillManager.clear(oldPlayer);
+            SpellEngine.clear(oldPlayer);
+            ManaManager.clear(oldPlayer);
+            BuffEffects.applyAttributes(newPlayer);
+            BuffManager.sync(newPlayer);
+            ManaManager.sync(newPlayer);
+            SacrifleManager.sync(newPlayer);
         });
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {

@@ -53,3 +53,11 @@ Các chi phí trên dành cho thi triển chủ động, Spell bị động khô
 ## Giao diện và hồi chiêu v0.10.0
 
 Bảng V kiểu thành tựu hiển thị 18 Spell/5 Sacrifile, 3 ô Spell và 1 ô Sacrifile; Spell bị động tính trong ba ô. Phím 6/7/8 chỉ gửi yêu cầu khi ô có Spell chủ động, còn Spell chưa trang bị thì không thể dùng. Hồi chiêu hiển thị bằng số giây còn lại do server xác nhận (không dùng đồng hồ client). Mana HUD xanh dương không có dòng chữ.
+
+## Quyết định bổ sung v0.11.0
+
+**The Way:** Spell chủ động bật/tắt bằng cùng phím ô 6/7/8, tạo liên tục đường đá rộng 3 block thay cả các khối có sẵn ngay dưới chân; không bảo vệ công trình, không tự hoàn tác. Tiêu 10 mana/giây khi bật. Tắt hoặc cạn mana thì dừng, hồi 3 giây.
+
+**Impossible Rain:** Tâm cơn mưa cố định tại điểm thi triển; đường kính 10 block (bán kính 5) và cao 9 block, hiệu ứng hạt xanh di chuyển từ dưới lên; quăng các sinh vật trong vùng lên cao suốt 8 giây, kết thúc hiệu ứng thì rơi xuống theo trọng lực.
+
+**Spell UI:** ba ô trang bị hiện phép/texture riêng, ô trống hiển thị X; toàn bộ sách 18 Spell có texture độc lập.

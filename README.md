@@ -1,4 +1,4 @@
-# Buff, Skill and Spell — 0.10.0
+# Buff, Skill and Spell — 0.11.0
 
 **Minecraft Java 1.21.11 • Fabric API 0.141.7+1.21.11 • Fabric Loader >=0.20.1**
 
@@ -37,6 +37,22 @@
 
 ## Tải & kiểm tra
 
-Trên [GitHub Actions](https://github.com/thanhkimpham312-code/buff-skill-spell/actions) chọn workflow **Build Fabric JAR** mới nhất có dấu thành công, tải artifact `buff-skill-spell-0.10.0`, giải nén và thay file JAR trong `.minecraft/mods`. Cài mod ở cả client và server khi multiplayer.
+Trên [GitHub Actions](https://github.com/thanhkimpham312-code/buff-skill-spell/actions) chọn workflow **Build Fabric JAR** mới nhất có dấu thành công, tải artifact `buff-skill-spell-0.11.0`, giải nén và thay file JAR trong `.minecraft/mods`. Cài mod ở cả client và server khi multiplayer.
 
 Cần **sao lưu thế giới** trước cập nhật vì The Way có thể thay thế khối và Mirror World có dimension riêng. Build và dedicated-server smoke không thay thế kiểm thử người chơi/màn hình GUI. Các lỗi cần thử trực tiếp: mở B/V, kích hoạt đủ 3 ô Spell, Block trước mob, kích hoạt Sacrifile 9 và hoạt ảnh.
+
+
+## Các thay đổi của v0.11.0
+
+- Thanh mana **xanh mảnh, không có bất kỳ dòng chữ nào** phía trên HUD. Lượng mana hiện trong menu V.
+- **Roll thực sự lộn người 360°** trong 0,5 giây (animation mô hình 3D khi nhìn góc thứ ba), kèm đẩy nhân vật tới trước; Block có tư thế hai tay che chắn. Cả hai được đồng bộ cho người chơi khác gần đó. Camera góc thứ nhất chưa xoay theo Roll.
+- **Parry** có cửa sổ căn đúng **1 giây (20 tick)**, miễn toàn bộ sát thương của đòn được đỡ đúng hướng, sau đó tự phản công theo cơ chế cũ.
+- **Hồi sinh** tạo nhân vật mới nên mod xóa mọi hồi chiêu Spell/Skill đang chờ và trạng thái thi triển tạm để không hiện cooldown 500+ giây. Những cái giá Sacrifile được lưu lâu dài vẫn duy trì theo quy định riêng.
+- Menu B và V dùng **icon riêng cho từng Buff/Spell**. 18 sách Spell được tạo **18 texture pixel-art 32×32 riêng**, có mô hình item riêng để hiện ở rương/Creative/menu. Menu V luôn hiển thị ba ô Spell trang bị; ô chưa trang bị hiện **X**.
+- **The Way:** nhấn phím ô Spell để bật, nhấn lại để tắt; tiêu **10 mana mỗi giây khi đang bật**, tự tắt nếu hết mana hoặc gỡ khỏi ô. Mỗi tick thay mọi khối dưới chân bằng đá theo đường rộng 3 block, kể cả nước/dung nham/bedrock/khối công trình. Đá **không biến mất**. Hồi chiêu sau khi tắt là 3 giây, không tiêu mana khi vừa bật. Cần sao lưu thế giới vì có thể phá hủy block entities hoặc tài sản.
+- **Impossible Rain:** tạo cột mưa xanh *bay từ dưới lên*, bán kính ngang **5 block**, cố định đúng vị trí ban đầu, cao 9 block, kéo dài 8 giây. Sinh vật trong vùng bị nâng lên liên tục, sau khi mưa dừng sẽ rơi xuống theo trọng lực (sát thương rơi theo cơ chế vanilla). Người thi triển không bị nhấc lên.
+- Không thêm Sacrifile thứ sáu; vẫn chỉ có 5 Sacrifile, 3 ô Spell, 13 Buff, 5 Skill.
+
+### Cảnh báo
+
+**The Way có thể chuyển cả bedrock và khối quý thành stone**, không có chế độ hoàn tác. Sao lưu world trước khi test. Build, khởi động client/server và kiểm tra mở UI tự động không thay thế thử chơi thực tế; animation 3D cần thử ở third-person (F5) và multiplayer.

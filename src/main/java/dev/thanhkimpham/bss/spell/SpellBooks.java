@@ -16,6 +16,7 @@ public final class SpellBooks {
  private SpellBooks(){}
  private static final Map<SpellType,Item> BOOKS=new EnumMap<>(SpellType.class);
  public static java.util.Collection<Item> all(){return java.util.List.copyOf(BOOKS.values());}
+ public static Item book(SpellType type){return BOOKS.get(type);}
  public static void register(){
   for(SpellType spell:SpellType.values()){
    Identifier id=Identifier.fromNamespaceAndPath(BuffSkillSpellMod.MOD_ID,spell.key()+"_spellbook");

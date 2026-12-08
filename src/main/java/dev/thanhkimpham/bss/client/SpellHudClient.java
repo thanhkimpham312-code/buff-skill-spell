@@ -77,9 +77,7 @@ public final class SpellHudClient {
       int filled=Math.max(0,Math.min(w,Math.round(w*mana/Math.max(1,maxMana))));
       g.fill(x,y,x+filled,y+4,0xFF2BAEFF);
       if(filled>1)g.fill(x,y,x+filled,y+1,0xFF8BE1FF);
-      // Lightweight readable amount above the slim blue bar.
-      g.drawCenteredString(mc.font,"MANA "+Math.round(mana)+" / "+Math.round(maxMana),
-          g.guiWidth()/2,y-11,0xFF8BDFFF);
+
     });
   ClientTickEvents.END_CLIENT_TICK.register(client->{
     if(client.player==null){

@@ -22,7 +22,7 @@
   "key.buff_skill_spell.roll": "3 - Roll (né)",
   "key.buff_skill_spell.block": "5 - Block (giữ phòng thủ)",
   "skill.buff_skill_spell.dash": "Lướt!",
-  "skill.buff_skill_spell.parry": "Parry: căn đúng lúc đòn tới!",
+  "skill.buff_skill_spell.parry": "PARRY: Đỡ trọn đòn trong 1 giây!",
   "skill.buff_skill_spell.backstep": "Lùi nhanh!",
   "skill.buff_skill_spell.roll": "Lăn né!",
   "skill.buff_skill_spell.parry_success": "PARRY CHUẨN! Tự động phản công!",
@@ -154,5 +154,8 @@
   "buff.info.buff_skill_spell.lifesteal": "Hút máu khi tấn công",
   "buff.info.buff_skill_spell.resistance": "Giảm thời gian hiệu ứng xấu",
   "gui.buff_skill_spell.mana_balance": "MANA %s / %s",
-  "itemGroup.buff_skill_spell.arcane_books": "Sách Spell & Sacrifile"
+  "itemGroup.buff_skill_spell.arcane_books": "Sách Spell & Sacrifile",
+  "spell.buff_skill_spell.way_off": "The Way: Đã tắt. Đường đá đã tạo vẫn tồn tại.",
+  "spell.buff_skill_spell.way_empty": "The Way tự tắt vì hết mana.",
+  "gui.buff_skill_spell.equipped_three": "3 SPELL ĐÃ CHỌN"
 }

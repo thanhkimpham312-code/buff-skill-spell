@@ -23,3 +23,9 @@ Skill hiện có: **Dash, Parry, Backstep, Roll, Block**, không có Riposte, Gu
 ## Bản v0.10.0
 
 Phím 1 Dash, 2 Backstep, 3 Roll, 4 Parry, giữ 5 Block; 6–8 Spell, 9 Sacrifile; B Buff, V Spell. Khi giữ Block, mỗi đòn từ phía trước được giảm 60% và tiêu hao 1 điểm thức ăn. Hết thức ăn không thể Block. Có vung tay/hạt hiệu ứng Skill nhưng chưa có animation lăn 3D. Phím mặc định xung đột chọn hotbar, hãy đổi trong Controls.
+
+## Điều chỉnh v0.11.0
+
+**Roll** là lộn người 360 độ toàn thân trong 0,5 giây nhìn từ góc thứ ba, có đồng bộ tới người chơi khác (không chỉ particles). **Block** giữ tư thế che chắn bằng hai tay, tốn 1 điểm thức ăn mỗi đòn đỡ như trước. **Parry** có cửa sổ 20 tick tương đương 1 giây, đỡ trúng từ hướng trước thì vô hiệu toàn bộ sát thương của đòn đó và tự phản công.
+
+Sau hồi sinh, Skill/Spell cooldown và animation tạm được reset.

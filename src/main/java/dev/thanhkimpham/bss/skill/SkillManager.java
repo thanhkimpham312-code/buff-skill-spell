@@ -6,6 +6,8 @@ import java.util.UUID;
 
 import dev.thanhkimpham.bss.sacrifle.TimeStopManager;
 import dev.thanhkimpham.bss.sacrifle.SacrifleEngine;
+import dev.thanhkimpham.bss.network.SkillMotionS2CPayload;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
@@ -30,7 +32,7 @@ public final class SkillManager {
 
     // Dash, Parry, Backstep, Roll. Block has no cooldown (held defense).
     private static final int[] COOLDOWNS = {50, 32, 25, 36};
-    private static final int PARRY_ACTIVE_TICKS = 6;
+    private static final int PARRY_ACTIVE_TICKS = 20; // 1 second
     private static final int AUTO_COUNTER_DELAY = 3;
     private static final double AUTO_COUNTER_RANGE_SQ = 16.0;
     private static final int GUARD_PACKET_TIMEOUT = 12;
@@ -51,6 +53,11 @@ public final class SkillManager {
         return STATES.computeIfAbsent(player.getUUID(), ignored -> new CombatState());
     }
 
+    private static void animate(ServerPlayer p,int action,boolean on){
+      for(ServerPlayer viewer:p.level().getServer().getPlayerList().getPlayers())
+        if(viewer.level()==p.level()&&viewer.distanceToSqr(p)<16384)
+          ServerPlayNetworking.send(viewer,new SkillMotionS2CPayload(p.getId(),action,on));
+    }
     public static void clear(ServerPlayer player) {
         STATES.remove(player.getUUID());
     }
@@ -73,7 +80,9 @@ public final class SkillManager {
             boolean wasGuarding = now <= state.guardExpires;
             boolean canBlock = pressed && player.getFoodData().getFoodLevel() >= BLOCK_HUNGER_COST;
             state.guardExpires = canBlock ? now + GUARD_PACKET_TIMEOUT : -1;
+            if(!canBlock&&wasGuarding)animate(player,4,false);
             if (canBlock && !wasGuarding) {
+                animate(player,4,true);
                 player.swing(InteractionHand.OFF_HAND, true);
                 player.displayClientMessage(Component.translatable("skill.buff_skill_spell.block"), true);
                 guardEffects(player, true);
@@ -95,6 +104,7 @@ public final class SkillManager {
 
         if (action == SkillAction.ROLL && !player.onGround()) return;
         state.cooldownEnds[index] = now + COOLDOWNS[index];
+        if(now<=state.guardExpires)animate(player,4,false);
         state.guardExpires = -1;
 
         switch (action) {
@@ -111,6 +121,7 @@ public final class SkillManager {
             }
             case BACKSTEP -> impulse(player, 0.83, true);
             case ROLL -> {
+                animate(player,3,true);
                 impulse(player, 1.02, false);
                 state.dodgeExpires = now + 9;
             }
@@ -208,7 +219,7 @@ public final class SkillManager {
             ||!facesSource(victim,source))return 1f;
         int food=victim.getFoodData().getFoodLevel();
         if(food<BLOCK_HUNGER_COST){
-            state.guardExpires=-1;
+            state.guardExpires=-1;animate(victim,4,false);
             victim.displayClientMessage(Component.translatable("skill.buff_skill_spell.no_food"),true);
             return 1f;
         }

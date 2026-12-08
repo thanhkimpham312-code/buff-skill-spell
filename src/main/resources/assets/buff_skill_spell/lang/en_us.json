@@ -22,7 +22,7 @@
   "key.buff_skill_spell.roll": "3 - Roll",
   "key.buff_skill_spell.block": "5 - Block (hold)",
   "skill.buff_skill_spell.dash": "Dash!",
-  "skill.buff_skill_spell.parry": "Parry: time the incoming hit!",
+  "skill.buff_skill_spell.parry": "PARRY: 1s full-damage deflection!",
   "skill.buff_skill_spell.backstep": "Backstep!",
   "skill.buff_skill_spell.roll": "Dodge Roll!",
   "skill.buff_skill_spell.parry_success": "PERFECT PARRY! Auto-counter!",
@@ -154,5 +154,8 @@
   "buff.info.buff_skill_spell.lifesteal": "Heal from melee hits",
   "buff.info.buff_skill_spell.resistance": "Shorten harmful effects",
   "gui.buff_skill_spell.mana_balance": "MANA %s / %s",
-  "itemGroup.buff_skill_spell.arcane_books": "Spell & Sacrifile Books"
+  "itemGroup.buff_skill_spell.arcane_books": "Spell & Sacrifile Books",
+  "spell.buff_skill_spell.way_off": "The Way: OFF. Existing stone remains.",
+  "spell.buff_skill_spell.way_empty": "The Way stopped: insufficient mana.",
+  "gui.buff_skill_spell.equipped_three": "3 EQUIPPED SPELLS"
 }

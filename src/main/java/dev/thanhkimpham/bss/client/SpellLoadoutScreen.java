@@ -4,6 +4,11 @@ import dev.thanhkimpham.bss.network.SacrifleEquipC2SPayload;
 import dev.thanhkimpham.bss.network.SpellEquipC2SPayload;
 import dev.thanhkimpham.bss.sacrifle.SacrifleType;
 import dev.thanhkimpham.bss.spell.SpellType;
+import dev.thanhkimpham.bss.spell.SpellBooks;
+import dev.thanhkimpham.bss.sacrifle.SacrifleSigils;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -48,8 +53,7 @@ public final class SpellLoadoutScreen extends Screen {
         int cell=cell(),gap=gap();
         for(int i=0;i<count();i++){
             final int index=i;
-            String shortName=sacrifles?String.format("%02d",i+1):SPELL_ICONS[i];
-            nodes[i]=Button.builder(Component.literal(shortName),b->{selected=index;refresh();})
+            nodes[i]=Button.builder(Component.empty(),b->{selected=index;refresh();})
                 .bounds(gridX()+(i%4)*(cell+gap),
                         gridY()+(i/4)*(cell+4),cell,cell).build();
             addRenderableWidget(nodes[i]);
@@ -122,16 +126,33 @@ public final class SpellLoadoutScreen extends Screen {
                 secs==0?"READY":secs+"s"),dx,dy+50,0xFFFFD27D);
             g.drawString(font,Component.translatable("gui.buff_skill_spell.slot_count",
                 SpellHudClient.usedSlots()),dx,dy+75,0xFFD7E5FF);
+            g.drawString(font,Component.translatable("gui.buff_skill_spell.equipped_three"),
+                dx,dy+89,0xFF92B5E7);
             for(int slot=0;slot<3;slot++){
-                SpellType equippedSpell=SpellHudClient.inSlot(slot);
-                String line=(6+slot)+" • "+(equippedSpell==null?"—":
-                    Component.translatable(equippedSpell.nameKey()).getString());
-                g.drawString(font,line,dx,dy+96+slot*16,0xFF78DCAA);
+                SpellType chosen=SpellHudClient.inSlot(slot);
+                int sx=dx,sy=dy+103+slot*28;
+                g.fill(sx,sy,sx+Math.max(74,w-b-27),sy+25,0xFF0B182B);
+                g.fill(sx+1,sy+1,sx+23,sy+24,chosen==null?0xFF472A38:0xFF1B5145);
+                g.drawString(font,String.valueOf(6+slot),sx+26,sy+8,0xFF80ADFF);
+                if(chosen==null)g.drawCenteredString(font,"X",sx+12,sy+8,0xFFFF7777);
+                else{
+                    Item book=SpellBooks.book(chosen);
+                    if(book!=null)g.renderItem(new ItemStack(book),sx+4,sy+4);
+                    g.drawString(font,Component.translatable(chosen.nameKey()),
+                        sx+43,sy+8,0xFF87E9BE);
+                }
             }
         }
         g.drawString(font,Component.translatable("gui.buff_skill_spell.book_hint"),
             x+12,y+h()-18,0xFF9DB5D0);
         super.render(g,mouseX,mouseY,delta);
+        // Icons are drawn AFTER buttons, so their clickable surfaces stay visible.
+        for(int i=0;i<count();i++){
+            int px=gridX()+(i%4)*(c+gap),py=gridY()+(i/4)*(c+4);
+            Item item=sacrifles?SacrifleSigils.book(SacrifleType.values()[i]):
+                 SpellBooks.book(SpellType.values()[i]);
+            if(item!=null)g.renderItem(new ItemStack(item),px+(c-16)/2,py+(c-16)/2-2);
+        }
     }
     @Override public boolean isPauseScreen(){return false;}
 }

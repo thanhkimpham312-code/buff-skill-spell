@@ -1,6 +1,9 @@
 package dev.thanhkimpham.bss.client;
 
 import dev.thanhkimpham.bss.buff.BuffType;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import dev.thanhkimpham.bss.network.BuffStateS2CPayload;
 import dev.thanhkimpham.bss.network.UpgradeBuffC2SPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -15,8 +18,11 @@ import net.minecraft.network.chat.Component;
  */
 public final class BuffScreen extends Screen {
     private static final int[] LEVELS=new int[BuffType.values().length];
-    private static final String[] GLYPHS={
-      "HP","RG","HL","AR","IB","ST","AS","AG","PO","FF","CR","LS","RS"
+    private static final Item[] ICONS={
+        Items.GOLDEN_APPLE,Items.GHAST_TEAR,Items.GLISTERING_MELON_SLICE,
+        Items.NETHERITE_AXE,Items.IRON_CHESTPLATE,Items.DIAMOND_SWORD,
+        Items.CLOCK,Items.FEATHER,Items.SHIELD,Items.PHANTOM_MEMBRANE,
+        Items.SPECTRAL_ARROW,Items.FERMENTED_SPIDER_EYE,Items.TOTEM_OF_UNDYING
     };
     private static int xp;
     private static boolean synced;
@@ -54,7 +60,7 @@ public final class BuffScreen extends Screen {
         int c=cell(),space=gap();
         for(int i=0;i<nodes.length;i++){
             final int index=i;
-            nodes[i]=Button.builder(Component.literal(GLYPHS[i]),b->{selected=index;update();})
+            nodes[i]=Button.builder(Component.empty(),b->{selected=index;update();})
                 .bounds(gridX()+(i%4)*(c+space),gridY()+(i/4)*(c+5),c,c).build();
             addRenderableWidget(nodes[i]);
         }
@@ -116,6 +122,10 @@ public final class BuffScreen extends Screen {
         g.drawString(font,Component.translatable("gui.buff_skill_spell.board_help"),
                 dx,Math.min(y+h()-64,dy+126),0xFF7C9BB8);
         super.render(g,mouseX,mouseY,delta);
+        for(int i=0;i<nodes.length;i++){
+            int left=gridX()+(i%4)*(c+gap),top=gridY()+(i/4)*(c+5);
+            g.renderItem(new ItemStack(ICONS[i]),left+(c-16)/2,top+(c-16)/2-2);
+        }
     }
     @Override public boolean isPauseScreen(){return false;}
 }

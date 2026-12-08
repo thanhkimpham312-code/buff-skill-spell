@@ -52,6 +52,7 @@ public final class BuffSkillSpellClient implements ClientModInitializer {
     if(abilityDown)while(vanilla.consumeClick()){}
    }
   });
+  SkillMotionClient.register();
   SpellHudClient.register();
   SacrifleClient.register();
   BuffScreen.clearState();
